@@ -52,6 +52,7 @@
     <sys:String x:Key="Status.LoadingProgress">Refreshing achievement progress…</sys:String>
     <sys:String x:Key="Status.Loaded">Loaded {0} games</sys:String>
     <sys:String x:Key="Status.NoApiKey">No Steam Web API key — showing installed library only</sys:String>
+    <sys:String x:Key="Status.Classic">Classic mode: local Steam only, no Web API or cards</sys:String>
     <sys:String x:Key="Status.PrivacyWarning">Steam profile is private — progress and cards may be unavailable</sys:String>
     <sys:String x:Key="Status.Selected">Selected games: {0}</sys:String>
     <sys:String x:Key="Status.Error">Error: {0}</sys:String>
@@ -108,6 +109,9 @@
     <sys:String x:Key="Settings.AutoRefresh">Refresh cache automatically</sys:String>
     <sys:String x:Key="Settings.CacheHint">Minimum 00:01. For large libraries the interval is increased automatically to stay inside the Steam API limit. Existing data is kept; refresh only updates progress.</sys:String>
     <sys:String x:Key="Settings.RefreshNow">Refresh cache now</sys:String>
+    <sys:String x:Key="Settings.ScrollSpeed">Scroll speed</sys:String>
+    <sys:String x:Key="Settings.ScrollDefault">default</sys:String>
+    <sys:String x:Key="Settings.ScrollDefaultLabel">default</sys:String>
     <sys:String x:Key="Settings.TestOk">Key works: {0} games returned.</sys:String>
     <sys:String x:Key="Settings.TestFail">Could not verify the key. Check the key and Steam connectivity.</sys:String>
 

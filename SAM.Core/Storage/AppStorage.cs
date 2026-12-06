@@ -17,6 +17,7 @@ public sealed class AppSettings
     public bool MinimizeToTray { get; set; } = true;
     public bool AutoScanProgress { get; set; } = true;
     public bool HideEmptyGames { get; set; }
+    public double ScrollSpeed { get; set; } = 1.0;
     public ulong LastSteamId { get; set; }
 }
 
@@ -44,6 +45,7 @@ public sealed class AppStorage
     public string SettingsPath { get; }
     public string ProgressCachePath { get; }
     public string CardsCachePath { get; }
+    public string GamesXmlCachePath { get; }
 
     public AppStorage(string? root = null)
     {
@@ -55,6 +57,7 @@ public sealed class AppStorage
         SettingsPath = Path.Combine(RootDirectory, "settings.json");
         ProgressCachePath = Path.Combine(RootDirectory, "cache", "progress.json");
         CardsCachePath = Path.Combine(RootDirectory, "cache", "cards.json");
+        GamesXmlCachePath = Path.Combine(RootDirectory, "cache", "games.xml");
 
         Directory.CreateDirectory(RootDirectory);
         Directory.CreateDirectory(CoversDirectory);

@@ -52,6 +52,7 @@
     <sys:String x:Key="Status.LoadingProgress">Обновляем прогресс достижений…</sys:String>
     <sys:String x:Key="Status.Loaded">Загружено {0} игр</sys:String>
     <sys:String x:Key="Status.NoApiKey">Нет ключа Steam Web API — доступна только установленная библиотека</sys:String>
+    <sys:String x:Key="Status.Classic">Classic mode: локальный Steam, без Web API и карточек</sys:String>
     <sys:String x:Key="Status.PrivacyWarning">Профиль Steam закрыт — прогресс и карточки могут быть недоступны</sys:String>
     <sys:String x:Key="Status.Selected">Выбрано игр: {0}</sys:String>
     <sys:String x:Key="Status.Error">Ошибка: {0}</sys:String>
@@ -108,6 +109,9 @@
     <sys:String x:Key="Settings.AutoRefresh">Обновлять кэш автоматически</sys:String>
     <sys:String x:Key="Settings.CacheHint">Минимум 00:01. Для больших библиотек интервал автоматически увеличивается, чтобы не превысить лимит Steam API. Старые данные сохраняются: обновление только уточняет прогресс.</sys:String>
     <sys:String x:Key="Settings.RefreshNow">Обновить кэш сейчас</sys:String>
+    <sys:String x:Key="Settings.ScrollSpeed">Скорость прокрутки</sys:String>
+    <sys:String x:Key="Settings.ScrollDefault">по умолчанию</sys:String>
+    <sys:String x:Key="Settings.ScrollDefaultLabel">по умолчанию</sys:String>
     <sys:String x:Key="Settings.TestOk">Ключ работает: получено {0} игр.</sys:String>
     <sys:String x:Key="Settings.TestFail">Не удалось проверить ключ. Проверьте ключ и доступ к Steam.</sys:String>
 

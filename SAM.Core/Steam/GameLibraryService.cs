@@ -10,11 +10,11 @@ public sealed record LibraryLoadResult(
     bool IsComplete,
     string? Warning);
 
-public sealed class GameLibraryService
+public class GameLibraryService
 {
-    private readonly LocalSteam _local;
-    private readonly SteamWebApiClient _api;
-    private readonly AppStorage _storage;
+    protected readonly LocalSteam _local;
+    protected readonly SteamWebApiClient _api;
+    protected readonly AppStorage _storage;
 
     public GameLibraryService(LocalSteam local, SteamWebApiClient api, AppStorage storage)
     {
@@ -23,7 +23,7 @@ public sealed class GameLibraryService
         _storage = storage;
     }
 
-    public async Task<LibraryLoadResult> LoadAsync(
+    public virtual async Task<LibraryLoadResult> LoadAsync(
         string? apiKey,
         ulong steamId,
         int cacheHours,

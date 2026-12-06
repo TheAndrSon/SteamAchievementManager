@@ -32,6 +32,7 @@ public partial class MainViewModel : ObservableObject
     private readonly AchievementReader _reader;
     private readonly AchievementCache _cache;
     private readonly CardsService _cards;
+    private readonly bool _isClassic;
     private readonly DispatcherTimer _autoRefreshTimer;
     private string? _apiKey;
     private ulong _steamId;
@@ -49,7 +50,8 @@ public partial class MainViewModel : ObservableObject
         CoverService covers,
         AchievementReader reader,
         AchievementCache cache,
-        CardsService cards)
+        CardsService cards,
+        bool isClassic = false)
     {
         _storage = storage;
         _settings = settings;
@@ -60,6 +62,7 @@ public partial class MainViewModel : ObservableObject
         _reader = reader;
         _cache = cache;
         _cards = cards;
+        _isClassic = isClassic;
 
         GamesView = CollectionViewSource.GetDefaultView(Games);
         GamesView.Filter = FilterGame;
@@ -69,9 +72,13 @@ public partial class MainViewModel : ObservableObject
             new(LibraryFilter.All, ""),
             new(LibraryFilter.Unearned, ""),
             new(LibraryFilter.Completed, ""),
-            new(LibraryFilter.Cards, ""),
-            new(LibraryFilter.Installed, ""),
         };
+        if (!isClassic)
+        {
+            Filters.Add(new FilterOption(LibraryFilter.Cards, ""));
+        }
+
+        Filters.Add(new FilterOption(LibraryFilter.Installed, ""));
         _selectedFilter = Filters[0];
         _hideEmptyGames = settings.HideEmptyGames;
 
@@ -83,6 +90,7 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<GameItemViewModel> Games { get; } = new();
     public ICollectionView GamesView { get; }
     public ObservableCollection<FilterOption> Filters { get; }
+    public bool IsClassic => _isClassic;
 
     public event EventHandler? SettingsRequested;
     public event EventHandler<string>? WarningRequested;
@@ -230,7 +238,7 @@ public partial class MainViewModel : ObservableObject
             ? "Steam user"
             : user!.PersonaName;
         SteamIdText = _steamId == 0 ? "" : _steamId.ToString(CultureInfo.InvariantCulture);
-        _apiKey = _storage.GetApiKey(_settings);
+        _apiKey = _isClassic ? null : _storage.GetApiKey(_settings);
 
         if (user is not null && _settings.LastSteamId != user.SteamId)
         {
@@ -288,7 +296,11 @@ public partial class MainViewModel : ObservableObject
             StatusText = Games.Count == 0
                 ? App.GetString("Empty.NoGames")
                 : App.Format("Status.Loaded", Games.Count);
-            NoticeText = result.UsedWebApi ? "" : App.GetString("Status.NoApiKey");
+            NoticeText = result.UsedWebApi
+                ? ""
+                : _isClassic
+                    ? App.GetString("Status.Classic")
+                    : App.GetString("Status.NoApiKey");
             NeedsProgressRefresh = ComputeNeedsRefresh();
             if (!string.IsNullOrWhiteSpace(result.Warning))
             {
@@ -628,7 +640,7 @@ public partial class MainViewModel : ObservableObject
 
     private async Task LoadCardDataAsync(bool force)
     {
-        if (_steamId == 0)
+        if (_isClassic || _steamId == 0)
         {
             return;
         }
@@ -796,7 +808,11 @@ public partial class MainViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(NoticeText))
         {
-            NoticeText = _apiKey is null ? App.GetString("Status.NoApiKey") : "";
+            NoticeText = _isClassic
+                ? App.GetString("Status.Classic")
+                : _apiKey is null
+                    ? App.GetString("Status.NoApiKey")
+                    : "";
         }
 
         OnPropertyChanged(nameof(LanguageButtonText));
@@ -805,8 +821,12 @@ public partial class MainViewModel : ObservableObject
 
     public void OnSettingsChanged()
     {
-        _apiKey = _storage.GetApiKey(_settings);
-        NoticeText = _apiKey is null ? App.GetString("Status.NoApiKey") : "";
+        _apiKey = _isClassic ? null : _storage.GetApiKey(_settings);
+        NoticeText = _isClassic
+            ? App.GetString("Status.Classic")
+            : _apiKey is null
+                ? App.GetString("Status.NoApiKey")
+                : "";
         RefreshLocalization();
         StartAutoRefresh();
         NeedsProgressRefresh = ComputeNeedsRefresh();

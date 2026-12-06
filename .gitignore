@@ -394,3 +394,6 @@ FodyWeavers.xsd
 artifacts/
 *.log
 .sam/
+
+# Local release packages (built from source)
+dist/

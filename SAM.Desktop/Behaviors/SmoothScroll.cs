@@ -9,6 +9,7 @@ namespace SAM.Desktop.Behaviors;
 
 public static class SmoothScroll
 {
+    public static double SpeedMultiplier { get; set; } = 1.0;
     private sealed class State
     {
         public required ScrollViewer Viewer { get; init; }
@@ -64,13 +65,14 @@ public static class SmoothScroll
             return;
         }
 
-        double step = 165.0;
+        double step = 198.0 * Math.Clamp(SpeedMultiplier, 0.5, 3.0);
+        State state = States.GetValue(viewer, v => CreateState(v));
+        double baseOffset = state.Timer.IsEnabled ? state.To : viewer.VerticalOffset;
         double target = Math.Clamp(
-            viewer.VerticalOffset - (e.Delta / 120.0) * step,
+            baseOffset - (e.Delta / 120.0) * step,
             0,
             viewer.ScrollableHeight);
 
-        State state = States.GetValue(viewer, v => CreateState(v));
         state.From = viewer.VerticalOffset;
         state.To = target;
         state.Started = DateTime.UtcNow;
@@ -85,8 +87,8 @@ public static class SmoothScroll
         state.Timer.Tick += (_, _) =>
         {
             double elapsed = (DateTime.UtcNow - state.Started).TotalMilliseconds;
-            double progress = Math.Clamp(elapsed / 180.0, 0, 1);
-            double eased = 1 - Math.Pow(1 - progress, 3);
+            double progress = Math.Clamp(elapsed / 220.0, 0, 1);
+            double eased = 1 - Math.Pow(1 - progress, 4);
             double offset = state.From + (state.To - state.From) * eased;
             state.Viewer.ScrollToVerticalOffset(offset);
             if (progress >= 1)

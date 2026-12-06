@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private readonly Services.BulkRunner _bulkRunner;
     private readonly Services.AchievementReader _achievementReader;
     private readonly Services.AchievementCache _achievementCache;
+    private readonly bool _isClassic;
     private bool _dragSelecting;
     private bool _dragSelectValue;
     private ScrollViewer? _listScrollViewer;
@@ -35,10 +36,12 @@ public partial class MainWindow : Window
         Services.CoverService covers,
         SteamWebApiClient api,
         Services.AchievementReader achievementReader,
-        Services.AchievementCache achievementCache)
+        Services.AchievementCache achievementCache,
+        bool isClassic = false)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _isClassic = isClassic;
         _storage = storage;
         _settings = settings;
         _local = local;
@@ -51,6 +54,10 @@ public partial class MainWindow : Window
 
         DataContext = viewModel;
         Services.WindowTheme.Apply(this);
+        if (_isClassic)
+        {
+            Title = "Steam Achievement Manager — Classic";
+        }
         viewModel.GameOpenRequested += OnGameOpenRequested;
         viewModel.SettingsRequested += OnSettingsRequested;
         viewModel.WarningRequested += OnWarningRequested;
@@ -99,7 +106,7 @@ public partial class MainWindow : Window
 
     private async void OnSettingsRequested(object? sender, EventArgs e)
     {
-        var window = new SettingsWindow(_storage, _settings, _api, _local) { Owner = this };
+        var window = new SettingsWindow(_storage, _settings, _api, _local, _isClassic) { Owner = this };
         if (window.ShowDialog() == true)
         {
             _viewModel.OnSettingsChanged();

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using SAM.Core.Models;
@@ -14,6 +15,7 @@ public partial class App : Application
     private CoverService? _covers;
 
     public static string CurrentLanguage { get; private set; } = "ru";
+    public static double ScrollSpeed { get; private set; } = 1.0;
 
     public static event EventHandler? LanguageChanged;
 
@@ -63,8 +65,7 @@ public partial class App : Application
         LanguageChanged?.Invoke(null, EventArgs.Empty);
     }
 
-    public static void ApplyPattern(string pattern)
-    {
+    public static void ApplyPattern(string pattern)    {
         if (Current is null)
         {
             return;
@@ -81,6 +82,12 @@ public partial class App : Application
         {
             Current.Resources["AppPatternBrush"] = brush;
         }
+    }
+
+    public static void ApplyScrollSpeed(double speed)
+    {
+        ScrollSpeed = Math.Clamp(speed, 0.5, 3.0);
+        Behaviors.SmoothScroll.SpeedMultiplier = ScrollSpeed;
     }
 
     protected override void OnStartup(StartupEventArgs e)
@@ -113,11 +120,15 @@ public partial class App : Application
         AppSettings settings = storage.LoadSettings();
         ApplyLanguage(settings.Language);
         ApplyPattern(settings.Pattern);
+        ApplyScrollSpeed(settings.ScrollSpeed);
 
         var local = new LocalSteam();
         _api = new SteamWebApiClient();
         _covers = new CoverService(storage);
-        var library = new GameLibraryService(local, _api, storage);
+        bool isClassic = IsClassicMode(e.Args);
+        GameLibraryService library = isClassic
+            ? new ClassicGameLibraryService(local, _api, storage)
+            : new GameLibraryService(local, _api, storage);
         var cache = new AchievementCache();
         var reader = new AchievementReader(library);
         var cards = new CardsService(storage);
@@ -130,7 +141,8 @@ public partial class App : Application
             _covers,
             reader,
             cache,
-            cards);
+            cards,
+            isClassic);
 
         var window = new MainWindow(
             viewModel,
@@ -141,7 +153,8 @@ public partial class App : Application
             _covers,
             _api,
             reader,
-            cache);
+            cache,
+            isClassic);
         MainWindow = window;
         window.Show();
     }
@@ -237,8 +250,18 @@ public partial class App : Application
         window.Show();
     }
 
-    private static bool TryGetArgument(string[] args, string name, out string? value)
+    private static bool IsClassicMode(string[] args)
     {
+        if (args.Contains("--classic", StringComparer.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        string? name = Path.GetFileNameWithoutExtension(Environment.ProcessPath);
+        return name?.Contains("Classic", StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private static bool TryGetArgument(string[] args, string name, out string? value)    {
         for (int i = 0; i < args.Length - 1; i++)
         {
             if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))

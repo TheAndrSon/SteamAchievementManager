@@ -50,6 +50,20 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
 - **Encrypted API key storage** using Windows DPAPI; the key never enters the
   repository.
 
+## Two builds
+
+The repository produces two executables from the same WPF shell:
+
+| Build | Executable | Data source |
+| --- | --- | --- |
+| **SAM Studio** (API edition) | `SAM Studio.exe` | Steam Web API + local Steam worker |
+| **SAM Studio Classic** | `SAM Studio Classic.exe` | original SAM mechanics: `games.xml` + local ownership checks + local schema + worker |
+
+Classic starts with `--classic` or when the executable name contains `Classic`.
+It has no Web API key field, no card filters and no API-dependent progress; the
+UI, lazy details, selection, bulk actions, missing-unlock, hide-empty and scroll
+settings are shared.
+
 ## Current state
 
 | Area | State |
@@ -64,7 +78,9 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
 | Per-achievement selection and actions | Done |
 | Full library achievement preload with cancel | Done |
 | Progress cache prompt, interval and background refresh | Done |
-| Games with trading cards filter | Done (public data) |
+| Scroll-speed setting (50–300%, default 100%) | Done |
+| Classic API-free build (`games.xml` + ownership checks) | Done |
+| Games with trading cards filter | Done (public data, API edition) |
 | Exact card drops remaining + badge crafting | Needs Steam Community sign-in |
 | Tray mode / hours idler | Planned |
 
@@ -104,20 +120,39 @@ get a runnable build on machines that only have a 64-bit runtime.
 
 ## Steam Web API key
 
-The key is optional, but strongly recommended: it enables the owned-games
-library, achievement progress counters, filters and fast game details.
+The API edition uses a Steam Web API key to read the **full owned library**,
+achievement totals/progress and badge levels through Valve's HTTP API instead of
+checking every app through the local client. The key is optional; without it use
+**SAM Studio Classic**, which mirrors the original SAM.
+
+Why it is needed in the API edition:
+
+- one `GetOwnedGames` request returns the complete owned library, including games
+  that were never installed;
+- achievement progress can be fetched for hundreds of games and cached;
+- the UI can show `x/y` counters and “has unearned” filters immediately.
+
+Limits:
+
+- default Valve limit is **100,000 calls/day** per key;
+- the app uses one request per game for progress in the fallback path and caches
+  results, so a 440-game refresh is ~440 calls;
+- automatic refresh is clamped for large libraries to stay inside the limit;
+  the manual “Load achievements” button can run at any time.
+
+How to get it:
 
 1. Sign in at <https://steamcommunity.com/dev/apikey>.
-2. Enter any domain label, for example `localhost` or `sam.local`. Steam uses
-   it only as a label; it is not validated.
-3. Copy the 32-character key.
-4. Open **Settings** in the app and paste it into **Steam Web API key**.
+2. **Domain Name** is only a label. Enter `localhost`, `sam.local` or any domain
+   you control; Valve does not verify it and does not call it. It must simply be
+   non-empty.
+3. Accept the terms and copy the 32-character key.
+4. Open **Settings** in the API edition and paste it into **Steam Web API key**.
 5. The app encrypts it with Windows DPAPI for the current user and stores it in
    `%LOCALAPPDATA%\SAM-Studio\settings.json`.
 
-Do not commit the key or send it to anyone. The default Steam limit is
-100,000 Web API calls per day; the app batches progress requests and caches
-results to stay far below that.
+Do not commit the key or send it to anyone. It can be revoked and reissued on
+the same page.
 
 ## Privacy requirements
 

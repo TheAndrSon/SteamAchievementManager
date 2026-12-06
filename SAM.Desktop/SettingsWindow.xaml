@@ -4,7 +4,7 @@
         Title="{DynamicResource Settings.Title}"
         Icon="pack://application:,,,/Assets/sam.ico"
         Width="580"
-        Height="610"
+        Height="690"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource SamBackground}"
@@ -35,7 +35,7 @@
                            Margin="0,4,0,0" />
             </StackPanel>
 
-            <StackPanel Grid.Row="1" Margin="0,22,0,0">
+            <StackPanel x:Name="ApiKeyPanel" Grid.Row="1" Margin="0,22,0,0">
                 <TextBlock Text="{DynamicResource Settings.ApiKey}"
                            FontSize="11"
                            FontWeight="SemiBold"
@@ -138,6 +138,34 @@
                            Foreground="{DynamicResource SamTextMuted}"
                            TextWrapping="Wrap"
                            Margin="0,6,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Margin="0,14,0,0">
+                <Grid>
+                    <TextBlock Text="{DynamicResource Settings.ScrollSpeed}"
+                               FontSize="11"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="ScrollSpeedText"
+                               HorizontalAlignment="Right"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource SamAccentHover}" />
+                </Grid>
+                <Slider x:Name="ScrollSpeedSlider"
+                        Minimum="0.5"
+                        Maximum="3"
+                        TickFrequency="0.5"
+                        IsSnapToTickEnabled="True"
+                        Margin="0,7,0,0"
+                        ValueChanged="OnScrollSpeedChanged" />
+                <Grid Margin="0,5,0,0">
+                    <TextBlock Text="50%" FontSize="9" Foreground="{DynamicResource SamTextMuted}" />
+                    <TextBlock Text="{DynamicResource Settings.ScrollDefault}"
+                               HorizontalAlignment="Center"
+                               FontSize="9"
+                               Foreground="{DynamicResource SamTextMuted}" />
+                    <TextBlock Text="300%" HorizontalAlignment="Right"
+                               FontSize="9" Foreground="{DynamicResource SamTextMuted}" />
+                </Grid>
             </StackPanel>
 
             <Border Grid.Row="5"

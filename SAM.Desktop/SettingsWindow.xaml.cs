@@ -24,7 +24,8 @@ public partial class SettingsWindow : Window
         AppStorage storage,
         AppSettings settings,
         SteamWebApiClient api,
-        LocalSteam local)
+        LocalSteam local,
+        bool isClassic = false)
     {
         InitializeComponent();
         _storage = storage;
@@ -32,6 +33,10 @@ public partial class SettingsWindow : Window
         _api = api;
         _local = local;
         Services.WindowTheme.Apply(this);
+        if (isClassic)
+        {
+            ApiKeyPanel.Visibility = Visibility.Collapsed;
+        }
 
         ApiKeyBox.Password = storage.GetApiKey(settings) ?? "";
         SelectByTag(LanguageCombo, settings.Language);
@@ -43,10 +48,29 @@ public partial class SettingsWindow : Window
             : settings.CacheRefreshInterval;
         _updatingInterval = false;
         AutoRefreshCheck.IsChecked = settings.AutoRefreshCache;
+        ScrollSpeedSlider.Value = Math.Clamp(settings.ScrollSpeed, 0.5, 3.0);
+        UpdateScrollSpeedText();
     }
 
-    private void OnIntervalPreviewTextInput(object sender, TextCompositionEventArgs e)
+    private void OnScrollSpeedChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
+        UpdateScrollSpeedText();
+    }
+
+    private void UpdateScrollSpeedText()
+    {
+        if (ScrollSpeedText is null)
+        {
+            return;
+        }
+
+        double percent = Math.Round(ScrollSpeedSlider.Value * 100);
+        ScrollSpeedText.Text = Math.Abs(percent - 100) < 0.1
+            ? $"100% · {App.GetString("Settings.ScrollDefaultLabel")}"
+            : $"{percent:0}%";
+    }
+
+    private void OnIntervalPreviewTextInput(object sender, TextCompositionEventArgs e)    {
         e.Handled = e.Text.Any(c => !char.IsDigit(c));
     }
 
@@ -144,6 +168,7 @@ public partial class SettingsWindow : Window
         _settings.Pattern = GetSelectedTag(PatternCombo, "BlueprintGrid");
         _settings.CacheRefreshInterval = NormalizeInterval(CacheIntervalBox.Text);
         _settings.AutoRefreshCache = AutoRefreshCheck.IsChecked == true;
+        _settings.ScrollSpeed = Math.Clamp(ScrollSpeedSlider.Value, 0.5, 3.0);
     }
 
     private static string NormalizeInterval(string? value)
@@ -168,6 +193,7 @@ public partial class SettingsWindow : Window
         await _storage.SaveSettingsAsync(_settings);
         App.ApplyLanguage(_settings.Language);
         App.ApplyPattern(_settings.Pattern);
+        App.ApplyScrollSpeed(_settings.ScrollSpeed);
         DialogResult = true;
         Close();
     }
@@ -178,6 +204,7 @@ public partial class SettingsWindow : Window
         await _storage.SaveSettingsAsync(_settings);
         App.ApplyLanguage(_settings.Language);
         App.ApplyPattern(_settings.Pattern);
+        App.ApplyScrollSpeed(_settings.ScrollSpeed);
         RefreshAfterClose = true;
         DialogResult = true;
         Close();
