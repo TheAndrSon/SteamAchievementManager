@@ -80,6 +80,20 @@ made instant and Steam only counts one "played" game at a time.
 5. Log every drop and every failure.
 6. Never run while the user is in a competitive/online game.
 
+### Important implementation note
+
+A direct connection to `steamclient.dll` (the way SAM reads/writes stats) does
+**not** mark an app as playing. That was verified with `GetPlayerSummaries`:
+`gameid` stayed empty while a SAM client was connected to a game. Hours/card
+farming therefore needs either:
+
+- a separate `steam_api.dll` idler process (one app at a time), or
+- SteamKit2 login with `ClientGamesPlayed` (can set multiple apps, but needs
+  credentials/Steam Guard).
+
+This is separate from the achievement manager and should be an explicit opt-in
+module.
+
 ### Risks
 
 Card idling is widely used and does not inject into game processes, but it is

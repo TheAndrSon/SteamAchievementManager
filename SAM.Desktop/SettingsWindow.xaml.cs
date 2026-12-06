@@ -14,6 +14,8 @@ public partial class SettingsWindow : Window
     private readonly SteamWebApiClient _api;
     private readonly LocalSteam _local;
 
+    public bool RefreshAfterClose { get; private set; }
+
     public SettingsWindow(
         AppStorage storage,
         AppSettings settings,
@@ -30,7 +32,8 @@ public partial class SettingsWindow : Window
         ApiKeyBox.Password = storage.GetApiKey(settings) ?? "";
         SelectByTag(LanguageCombo, settings.Language);
         SelectByTag(PatternCombo, settings.Pattern);
-        CacheHoursBox.Text = settings.CacheHours.ToString(CultureInfo.InvariantCulture);
+        CacheIntervalBox.Text = settings.CacheRefreshInterval;
+        AutoRefreshCheck.IsChecked = settings.AutoRefreshCache;
     }
 
     private static void SelectByTag(ComboBox combo, string tag)
@@ -85,19 +88,48 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private async void OnSave(object sender, RoutedEventArgs e)
+    private void ApplyFields()
     {
         _storage.SetApiKey(_settings, ApiKeyBox.Password);
         _settings.Language = GetSelectedTag(LanguageCombo, "ru");
         _settings.Pattern = GetSelectedTag(PatternCombo, "BlueprintGrid");
-        if (int.TryParse(CacheHoursBox.Text, out int hours))
+        _settings.CacheRefreshInterval = NormalizeInterval(CacheIntervalBox.Text);
+        _settings.AutoRefreshCache = AutoRefreshCheck.IsChecked == true;
+    }
+
+    private static string NormalizeInterval(string? value)
+    {
+        if (TimeSpan.TryParseExact(
+                value?.Trim(),
+                @"hh\:mm",
+                CultureInfo.InvariantCulture,
+                out TimeSpan parsed) ||
+            TimeSpan.TryParse(value?.Trim(), CultureInfo.InvariantCulture, out parsed))
         {
-            _settings.CacheHours = Math.Clamp(hours, 1, 168);
+            int minutes = Math.Clamp((int)Math.Round(parsed.TotalMinutes), 1, 24 * 60);
+            return TimeSpan.FromMinutes(minutes).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         }
 
+        return "00:30";
+    }
+
+    private async void OnSave(object sender, RoutedEventArgs e)
+    {
+        ApplyFields();
         await _storage.SaveSettingsAsync(_settings);
         App.ApplyLanguage(_settings.Language);
         App.ApplyPattern(_settings.Pattern);
+        DialogResult = true;
+        Close();
+    }
+
+    private async void OnRefreshNow(object sender, RoutedEventArgs e)
+    {
+        ApplyFields();
+        await _storage.SaveSettingsAsync(_settings);
+        App.ApplyLanguage(_settings.Language);
+        App.ApplyPattern(_settings.Pattern);
+        RefreshAfterClose = true;
         DialogResult = true;
         Close();
     }

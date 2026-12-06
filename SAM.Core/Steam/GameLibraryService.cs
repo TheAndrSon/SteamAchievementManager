@@ -6,6 +6,7 @@ namespace SAM.Core.Steam;
 public sealed record LibraryLoadResult(
     IReadOnlyList<GameSummary> Games,
     bool UsedWebApi,
+    bool IsComplete,
     string? Warning);
 
 public sealed class GameLibraryService
@@ -43,6 +44,7 @@ public sealed class GameLibraryService
         }
 
         bool usedApi = !string.IsNullOrWhiteSpace(apiKey) && steamId != 0;
+        bool isComplete = !usedApi;
         string? warning = null;
         if (usedApi)
         {
@@ -55,6 +57,10 @@ public sealed class GameLibraryService
                 if (owned.Count == 0)
                 {
                     warning = "Steam returned an empty library. Check the API key and profile privacy settings.";
+                }
+                else
+                {
+                    isComplete = true;
                 }
 
                 foreach (OwnedGame item in owned)
@@ -191,6 +197,7 @@ public sealed class GameLibraryService
                 .ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ToList(),
             usedApi,
+            isComplete,
             warning);
     }
 

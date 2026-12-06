@@ -34,9 +34,17 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
 - **Mass selection**: filter, select all filtered games, deselect individual
   games, then run bulk unlock / lock / reset with per-game progress and a safe
   dry-run mode.
-- **Card-aware filters** (planned): games with trading cards and card drops
-  remaining.
+- **Card-aware filters**: games with trading cards are detected from the public
+  badge pages. Exact “card drops remaining” needs an owner session and is the
+  next card milestone.
+- **Cache controls**: choose a `hh:mm` refresh interval, refresh on demand, or
+  let the app refresh progress in the background. Existing data is updated, not
+  cleared.
+- **Granular actions**: select individual achievements in a game and unlock or
+  reset only those; batch actions still work across selected games.
 - **RU/EN** interface with runtime switching.
+- **Styled dialogs, custom scrollbars and smooth wheel scrolling** built for the
+  graphite theme.
 - **Encrypted API key storage** using Windows DPAPI; the key never enters the
   repository.
 
@@ -51,8 +59,11 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
 | Lazy game details via Web API | Done |
 | Local achievement write through `steamclient.dll` (worker) | Done |
 | Bulk unlock / lock / reset with progress and dry-run | Done |
-| Card drops remaining + badge crafting | Planned |
-| Tray mode / idle farmer | Planned |
+| Per-achievement selection and actions | Done |
+| Progress cache prompt, interval and background refresh | Done |
+| Games with trading cards filter | Done (public data) |
+| Exact card drops remaining + badge crafting | Needs Steam Community sign-in |
+| Tray mode / hours idler | Planned |
 
 ## Build
 
@@ -116,7 +127,10 @@ card drops and inventory cannot be read.
 
 Steam does **not** expose “card drops remaining” through the public Web API or
 public community pages. Only the logged-in owner sees that value on
-`steamcommunity.com/my/badges`. Planned options:
+`steamcommunity.com/my/badges`. The current build detects games that have a
+trading-card badge; exact drops and badge crafting need an owner session.
+
+Planned options:
 
 1. Optional Steam Community sign-in through WebView2, with the session stored
    encrypted; parse the owner badge page exactly like ArchiSteamFarm does.

@@ -30,10 +30,12 @@ public sealed class BulkRunner
     };
 
     private readonly GameLibraryService _library;
+    private readonly AchievementCache? _cache;
 
-    public BulkRunner(GameLibraryService library)
+    public BulkRunner(GameLibraryService library, AchievementCache? cache = null)
     {
         _library = library;
+        _cache = cache;
     }
 
     public async Task<BulkGameResult> RunGameAsync(
@@ -42,11 +44,11 @@ public sealed class BulkRunner
         string? apiKey,
         ulong steamId,
         bool dryRun,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyList<AchievementDefinition>? definitions = null)
     {
         string workerPath = FindWorkerPath();
-        IReadOnlyList<AchievementDefinition> definitions = Array.Empty<AchievementDefinition>();
-        if (action is not BulkAction.ResetStats)
+        if (definitions is null && action is not BulkAction.ResetStats)
         {
             definitions = await _library
                 .GetDefinitionsAsync(apiKey, game.AppId, cancellationToken)
@@ -62,6 +64,8 @@ public sealed class BulkRunner
                     "No achievement definitions found.");
             }
         }
+
+        definitions ??= Array.Empty<AchievementDefinition>();
 
         string? definitionsPath = null;
         try
@@ -159,6 +163,8 @@ public sealed class BulkRunner
             {
                 return Failed(game, result.Error ?? "Unknown worker error.");
             }
+
+            _cache?.Invalidate(game.AppId);
 
             string message = action == BulkAction.ResetStats
                 ? "Stats reset."

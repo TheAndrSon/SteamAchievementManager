@@ -12,6 +12,8 @@ public sealed class AppSettings
     public string Accent { get; set; } = "SteamBlue";
     public string Pattern { get; set; } = "BlueprintGrid";
     public int CacheHours { get; set; } = 24;
+    public string CacheRefreshInterval { get; set; } = "00:30";
+    public bool AutoRefreshCache { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
     public bool AutoScanProgress { get; set; } = true;
     public ulong LastSteamId { get; set; }
@@ -40,6 +42,7 @@ public sealed class AppStorage
     public string SchemasDirectory { get; }
     public string SettingsPath { get; }
     public string ProgressCachePath { get; }
+    public string CardsCachePath { get; }
 
     public AppStorage(string? root = null)
     {
@@ -50,6 +53,7 @@ public sealed class AppStorage
         SchemasDirectory = Path.Combine(RootDirectory, "cache", "schemas");
         SettingsPath = Path.Combine(RootDirectory, "settings.json");
         ProgressCachePath = Path.Combine(RootDirectory, "cache", "progress.json");
+        CardsCachePath = Path.Combine(RootDirectory, "cache", "cards.json");
 
         Directory.CreateDirectory(RootDirectory);
         Directory.CreateDirectory(CoversDirectory);

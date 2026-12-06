@@ -9,7 +9,7 @@
     <sys:String x:Key="Nav.All">All games</sys:String>
     <sys:String x:Key="Nav.Unearned">Has unearned</sys:String>
     <sys:String x:Key="Nav.Completed">100% complete</sys:String>
-    <sys:String x:Key="Nav.Cards">Card drops available</sys:String>
+    <sys:String x:Key="Nav.Cards">Has trading cards</sys:String>
     <sys:String x:Key="Nav.Installed">Installed</sys:String>
     <sys:String x:Key="Nav.Tools">TOOLS</sys:String>
     <sys:String x:Key="Nav.Bulk">Bulk actions</sys:String>
@@ -17,7 +17,7 @@
     <sys:String x:Key="Header.Library">Library</sys:String>
     <sys:String x:Key="Header.GamesCount">{0} games</sys:String>
     <sys:String x:Key="Header.SelectedCount">Selected: {0}</sys:String>
-    <sys:String x:Key="Header.SelectedLabel">games selected</sys:String>
+    <sys:String x:Key="Header.SelectedLabel">selected</sys:String>
 
     <sys:String x:Key="Search.Hint">Search by name or AppID</sys:String>
 
@@ -25,7 +25,10 @@
     <sys:String x:Key="Action.Settings">Settings</sys:String>
     <sys:String x:Key="Action.Language">Switch language</sys:String>
     <sys:String x:Key="Action.SelectAll">Select all</sys:String>
-    <sys:String x:Key="Action.ClearSelection">Clear selection</sys:String>
+    <sys:String x:Key="Action.ClearSelection">Clear all</sys:String>
+    <sys:String x:Key="Action.SelectGames">Select games</sys:String>
+    <sys:String x:Key="Action.Done">Done</sys:String>
+    <sys:String x:Key="Action.LoadAllAchievements">Load achievements</sys:String>
     <sys:String x:Key="Action.UnlockSelected">Unlock achievements</sys:String>
     <sys:String x:Key="Action.ResetStats">Reset statistics</sys:String>
     <sys:String x:Key="Action.LoadAchievements">Load achievements</sys:String>
@@ -50,7 +53,16 @@
     <sys:String x:Key="Status.PrivacyWarning">Steam profile is private — progress and cards may be unavailable</sys:String>
     <sys:String x:Key="Status.Selected">Selected games: {0}</sys:String>
     <sys:String x:Key="Status.Error">Error: {0}</sys:String>
+    <sys:String x:Key="Scan.Loading">Loading achievement progress…</sys:String>
+    <sys:String x:Key="Scan.Batch">Processed {0} of {1}</sys:String>
+    <sys:String x:Key="Scan.Done">Cache updated: {0} games</sys:String>
+    <sys:String x:Key="Scan.Empty">No games to update.</sys:String>
+    <sys:String x:Key="Scan.ConfirmTitle">Update achievement cache?</sys:String>
+    <sys:String x:Key="Scan.ConfirmBody">Load progress for {0} games? Existing data is kept and updated.</sys:String>
+    <sys:String x:Key="Scan.Now">Update now</sys:String>
+    <sys:String x:Key="Scan.Later">Later</sys:String>
 
+    <sys:String x:Key="Game.CardsShort">cards</sys:String>
     <sys:String x:Key="Game.Achievements">Achievements</sys:String>
     <sys:String x:Key="Game.Progress">Progress</sys:String>
     <sys:String x:Key="Game.Playtime">Playtime</sys:String>
@@ -68,6 +80,14 @@
     <sys:String x:Key="Game.ConfirmLock">Remove every achievement from this game? Changes are sent to the Steam profile immediately.</sys:String>
     <sys:String x:Key="Game.Stats">Statistics</sys:String>
     <sys:String x:Key="Game.StatsHint">Stats editing will arrive in the next update.</sys:String>
+    <sys:String x:Key="Game.Refresh">Refresh</sys:String>
+    <sys:String x:Key="Game.Cached">Cached · {0:HH:mm}</sys:String>
+    <sys:String x:Key="Game.SelectedCount">Selected achievements: {0}</sys:String>
+    <sys:String x:Key="Game.SelectHint">Click achievements in the list to select them.</sys:String>
+    <sys:String x:Key="Game.UnlockSelected">Unlock selected</sys:String>
+    <sys:String x:Key="Game.LockSelected">Reset selected</sys:String>
+    <sys:String x:Key="Game.ConfirmUnlockSelected">Unlock {0} selected achievements? Changes are sent to Steam immediately.</sys:String>
+    <sys:String x:Key="Game.ConfirmLockSelected">Reset {0} selected achievements? Changes are sent to Steam immediately.</sys:String>
 
     <sys:String x:Key="Settings.Title">Settings</sys:String>
     <sys:String x:Key="Settings.ApiKey">Steam Web API key</sys:String>
@@ -78,11 +98,15 @@
     <sys:String x:Key="Settings.Pattern.Diagonal">Diagonal lines</sys:String>
     <sys:String x:Key="Settings.Pattern.Dots">Dot matrix</sys:String>
     <sys:String x:Key="Settings.CacheHours">Progress cache TTL, hours</sys:String>
+    <sys:String x:Key="Settings.CacheInterval">Cache refresh interval (hh:mm)</sys:String>
+    <sys:String x:Key="Settings.AutoRefresh">Refresh cache automatically</sys:String>
+    <sys:String x:Key="Settings.CacheHint">Minimum 00:01. For large libraries the interval is increased automatically to stay inside the Steam API limit. Existing data is kept; refresh only updates progress.</sys:String>
+    <sys:String x:Key="Settings.RefreshNow">Refresh cache now</sys:String>
     <sys:String x:Key="Settings.TestOk">Key works: {0} games returned.</sys:String>
     <sys:String x:Key="Settings.TestFail">Could not verify the key. Check the key and Steam connectivity.</sys:String>
 
     <sys:String x:Key="Privacy.Title">Limited Steam profile</sys:String>
-    <sys:String x:Key="Privacy.Body">Your Steam profile or game details are private. This prevents the app from reading achievement progress, card drops and inventory. Open Steam → Profile → Edit Profile → Privacy Settings and allow “Game details” and “Inventory” (or at least for yourself). Achievements can still be changed through the local Steam client.</sys:String>
+    <sys:String x:Key="Privacy.Body">If your Steam profile or game details are private, the app cannot read achievement progress, card drops or inventory. Open Steam → Profile → Edit Profile → Privacy Settings and allow “Game details” and “Inventory”. Achievements can still be changed through the local Steam client.</sys:String>
 
     <sys:String x:Key="Bulk.Title">Bulk actions</sys:String>
     <sys:String x:Key="Bulk.Body">Selected games: {0}. Actions run one game at a time with a result report.</sys:String>

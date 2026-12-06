@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
-using System.Windows;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,6 +17,7 @@ public partial class GameDetailsViewModel : ObservableObject
     private readonly AppStorage _storage;
     private readonly CoverService _covers;
     private readonly AchievementReader _reader;
+    private readonly AchievementCache _cache;
     private readonly BulkRunner _writer;
     private readonly string? _apiKey;
     private readonly ulong _steamId;
@@ -27,6 +28,7 @@ public partial class GameDetailsViewModel : ObservableObject
         AppStorage storage,
         CoverService covers,
         AchievementReader reader,
+        AchievementCache cache,
         BulkRunner writer,
         AppSettings settings,
         string? apiKey,
@@ -37,16 +39,17 @@ public partial class GameDetailsViewModel : ObservableObject
         _storage = storage;
         _covers = covers;
         _reader = reader;
+        _cache = cache;
         _writer = writer;
         _apiKey = apiKey;
         _steamId = steamId;
         _ = LoadCoverAsync();
+        RestoreFromCache();
     }
 
     public GameSummary Game { get; }
     public string Title => Game.Name;
     public string AppIdText => $"AppID {Game.AppId}";
-    public bool HasApiKey => !string.IsNullOrWhiteSpace(_apiKey);
     public string PlaytimeText => Game.PlaytimeMinutes <= 0
         ? "—"
         : $"{Game.PlaytimeMinutes / 60.0:0.0} h";
@@ -80,9 +83,75 @@ public partial class GameDetailsViewModel : ObservableObject
     [ObservableProperty]
     private string _errorMessage = "";
 
+    [ObservableProperty]
+    private int _selectedAchievementsCount;
+
+    [ObservableProperty]
+    private bool _hasSelectedAchievements;
+
+    public string LoadButtonText => IsLoaded
+        ? App.GetString("Game.Refresh")
+        : App.GetString("Action.LoadAchievements");
+
+    partial void OnIsLoadedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LoadButtonText));
+    }
+
+    partial void OnSelectedAchievementsCountChanged(int value)
+    {
+        HasSelectedAchievements = value > 0;
+    }
+
     private async Task LoadCoverAsync()
     {
         Cover = await _covers.GetCoverAsync(Game);
+    }
+
+    private void RestoreFromCache()
+    {
+        if (!_cache.TryGet(Game.AppId, out CachedAchievements? cached) || cached is null)
+        {
+            return;
+        }
+
+        Populate(cached.Data);
+        IsLoaded = true;
+        StatusText = App.Format("Game.Cached", cached.LoadedAt.LocalDateTime);
+    }
+
+    private void Populate(GameAchievements data)
+    {
+        foreach (AchievementItemViewModel old in Achievements)
+        {
+            old.PropertyChanged -= OnAchievementPropertyChanged;
+        }
+
+        Achievements.Clear();
+        var states = data.States.ToDictionary(s => s.Id, StringComparer.Ordinal);
+        foreach (AchievementDefinition definition in data.Definitions)
+        {
+            states.TryGetValue(definition.Id, out AchievementState? state);
+            var item = new AchievementItemViewModel(Game.AppId, definition, state);
+            item.PropertyChanged += OnAchievementPropertyChanged;
+            Achievements.Add(item);
+        }
+
+        SelectedAchievementsCount = 0;
+        Game.AchievementTotal = data.Definitions.Count;
+        Game.AchievementUnlocked = data.States.Count(s => s.IsAchieved);
+        Game.ProgressKnown = true;
+        Game.ProgressFetchedAt = DateTimeOffset.Now;
+        OnPropertyChanged(nameof(ProgressText));
+        OnPropertyChanged(nameof(ProgressValue));
+    }
+
+    private void OnAchievementPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AchievementItemViewModel.IsSelected))
+        {
+            SelectedAchievementsCount = Achievements.Count(a => a.IsSelected);
+        }
     }
 
     [RelayCommand]
@@ -110,37 +179,105 @@ public partial class GameDetailsViewModel : ObservableObject
                 return;
             }
 
-            var states = data.States.ToDictionary(s => s.Id, StringComparer.Ordinal);
-            Achievements.Clear();
-            foreach (AchievementDefinition definition in data.Definitions)
-            {
-                states.TryGetValue(definition.Id, out AchievementState? state);
-                Achievements.Add(new AchievementItemViewModel(Game.AppId, definition, state));
-            }
-
-            if (data.States.Count == 0)
-            {
-                HasError = true;
-                ErrorMessage = App.GetString("Game.NoProgress");
-            }
-
+            _cache.Set(Game.AppId, data);
+            Populate(data);
             IsLoaded = true;
-            Game.AchievementTotal = data.Definitions.Count;
-            Game.AchievementUnlocked = data.States.Count(s => s.IsAchieved);
-            Game.ProgressKnown = true;
-            Game.ProgressFetchedAt = DateTimeOffset.Now;
-            OnPropertyChanged(nameof(ProgressText));
-            OnPropertyChanged(nameof(ProgressValue));
             StatusText = $"{Achievements.Count}";
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            HasError = true;
-            ErrorMessage = ex.Message;
+            if (IsLoaded)
+            {
+                StatusText = App.Format("Status.Error", ex.Message);
+            }
+            else
+            {
+                HasError = true;
+                ErrorMessage = ex.Message;
+            }
         }
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectAllAchievements()
+    {
+        foreach (AchievementItemViewModel item in Achievements)
+        {
+            item.IsSelected = true;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearAchievementSelection()
+    {
+        foreach (AchievementItemViewModel item in Achievements)
+        {
+            item.IsSelected = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task UnlockSelectedAsync()
+    {
+        await RunSelectedActionAsync(BulkAction.UnlockAll).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private async Task LockSelectedAsync()
+    {
+        await RunSelectedActionAsync(BulkAction.LockAll).ConfigureAwait(true);
+    }
+
+    private async Task RunSelectedActionAsync(BulkAction action)
+    {
+        List<AchievementDefinition> definitions = Achievements
+            .Where(a => a.IsSelected)
+            .Select(a => a.Definition)
+            .ToList();
+        if (definitions.Count == 0)
+        {
+            Dialogs.Info(App.GetString("Game.SelectHint"));
+            return;
+        }
+
+        string title = action == BulkAction.LockAll
+            ? App.GetString("Game.LockSelected")
+            : App.GetString("Game.UnlockSelected");
+        string message = App.Format(
+            action == BulkAction.LockAll
+                ? "Game.ConfirmLockSelected"
+                : "Game.ConfirmUnlockSelected",
+            definitions.Count);
+        if (!Dialogs.Confirm(title, message))
+        {
+            return;
+        }
+
+        StatusText = App.GetString("Game.Working");
+        try
+        {
+            BulkGameResult result = await _writer.RunGameAsync(
+                Game,
+                action,
+                _apiKey,
+                _steamId,
+                false,
+                CancellationToken.None,
+                definitions).ConfigureAwait(true);
+            StatusText = result.Message;
+            if (result.State == BulkItemState.Success)
+            {
+                _cache.Invalidate(Game.AppId);
+                await LoadAchievementsAsync().ConfigureAwait(true);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            StatusText = ex.Message;
         }
     }
 
@@ -155,63 +292,5 @@ public partial class GameDetailsViewModel : ObservableObject
         {
             // ignore shell failures
         }
-    }
-
-    [RelayCommand]
-    private async Task UnlockAllAsync()
-    {
-        await RunSingleGameActionAsync(BulkAction.UnlockAll).ConfigureAwait(true);
-    }
-
-    [RelayCommand]
-    private async Task LockAllAsync()
-    {
-        await RunSingleGameActionAsync(BulkAction.LockAll).ConfigureAwait(true);
-    }
-
-    private async Task RunSingleGameActionAsync(BulkAction action)
-    {
-        string title = action == BulkAction.LockAll
-            ? App.GetString("Action.LockAll")
-            : App.GetString("Action.UnlockAll");
-        string warning = action == BulkAction.LockAll
-            ? App.GetString("Game.ConfirmLock")
-            : App.GetString("Game.ConfirmUnlock");
-        MessageBoxResult confirmation = MessageBox.Show(
-            warning,
-            title,
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-        if (confirmation != MessageBoxResult.Yes)
-        {
-            return;
-        }
-
-        StatusText = App.GetString("Game.Working");
-        try
-        {
-            BulkGameResult result = await _writer.RunGameAsync(
-                Game,
-                action,
-                _apiKey,
-                _steamId,
-                false,
-                CancellationToken.None).ConfigureAwait(true);
-            StatusText = result.Message;
-            if (result.State == BulkItemState.Success)
-            {
-                await LoadAchievementsAsync().ConfigureAwait(true);
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            StatusText = ex.Message;
-        }
-    }
-
-    [RelayCommand]
-    private void Store()
-    {
-        StatusText = App.GetString("Game.StatsHint");
     }
 }

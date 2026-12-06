@@ -30,6 +30,9 @@ public partial class AchievementItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isAchieved;
 
+    [ObservableProperty]
+    private bool _isSelected;
+
     public string UnlockTimeText => UnlockTime is null
         ? ""
         : UnlockTime.Value.ToString("dd MMM yyyy, HH:mm", CultureInfo.CurrentCulture);

@@ -9,7 +9,7 @@
     <PlatformTarget>x86</PlatformTarget>
     <AssemblyName>SAM.Desktop</AssemblyName>
     <RootNamespace>SAM.Desktop</RootNamespace>
-    <ApplicationIcon>..\SAM.Picker\SAM.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\sam.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>8.0.0</Version>
     <AssemblyVersion>8.0.0.0</AssemblyVersion>
@@ -26,5 +26,9 @@
   <ItemGroup>
     <ProjectReference Include="..\SAM.API\SAM.API.csproj" />
     <ProjectReference Include="..\SAM.Core\SAM.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\sam.ico" />
+    <Resource Include="Assets\sam-logo.png" />
   </ItemGroup>
 </Project>

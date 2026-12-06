@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Settings.Title}"
+        Icon="pack://application:,,,/Assets/sam.ico"
         Width="580"
         Height="610"
         ResizeMode="NoResize"
@@ -80,9 +81,7 @@
                                Margin="0,0,0,6" />
                     <ComboBox x:Name="LanguageCombo"
                               Height="34"
-                              Background="{DynamicResource SamSurfaceAlt}"
-                              Foreground="{DynamicResource SamText}"
-                              BorderBrush="{DynamicResource SamBorder}">
+                              Style="{StaticResource SamComboBox}">
                         <ComboBoxItem Content="Русский" Tag="ru" />
                         <ComboBoxItem Content="English" Tag="en" />
                     </ComboBox>
@@ -94,9 +93,7 @@
                                Margin="0,0,0,6" />
                     <ComboBox x:Name="PatternCombo"
                               Height="34"
-                              Background="{DynamicResource SamSurfaceAlt}"
-                              Foreground="{DynamicResource SamText}"
-                              BorderBrush="{DynamicResource SamBorder}">
+                              Style="{StaticResource SamComboBox}">
                         <ComboBoxItem Content="{DynamicResource Settings.Pattern.Blueprint}" Tag="BlueprintGrid" />
                         <ComboBoxItem Content="{DynamicResource Settings.Pattern.Diagonal}" Tag="Diagonal" />
                         <ComboBoxItem Content="{DynamicResource Settings.Pattern.Dots}" Tag="Dots" />
@@ -105,20 +102,38 @@
             </Grid>
 
             <StackPanel Grid.Row="3" Margin="0,16,0,0">
-                <TextBlock Text="{DynamicResource Settings.CacheHours}"
+                <TextBlock Text="{DynamicResource Settings.CacheInterval}"
                            FontSize="11"
                            FontWeight="SemiBold"
                            Margin="0,0,0,6" />
-                <TextBox x:Name="CacheHoursBox"
-                         Width="120"
-                         Height="34"
-                         HorizontalAlignment="Left"
-                         Padding="8,0"
-                         VerticalContentAlignment="Center"
-                         Background="{DynamicResource SamSurfaceAlt}"
-                         Foreground="{DynamicResource SamText}"
-                         BorderBrush="{DynamicResource SamBorder}"
-                         BorderThickness="1" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="CacheIntervalBox"
+                             Width="86"
+                             Height="34"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"
+                             Background="{DynamicResource SamSurfaceAlt}"
+                             Foreground="{DynamicResource SamText}"
+                             BorderBrush="{DynamicResource SamBorder}"
+                             BorderThickness="1"
+                             ToolTip="HH:mm" />
+                    <Button Style="{StaticResource SamSecondaryButton}"
+                            Click="OnRefreshNow"
+                            Margin="8,0,0,0"
+                            Padding="12,6">
+                        <TextBlock Text="{DynamicResource Settings.RefreshNow}" FontSize="10.5" />
+                    </Button>
+                </StackPanel>
+                <CheckBox x:Name="AutoRefreshCheck"
+                          Content="{DynamicResource Settings.AutoRefresh}"
+                          Foreground="{DynamicResource SamText}"
+                          FontSize="10.5"
+                          Margin="0,9,0,0" />
+                <TextBlock Text="{DynamicResource Settings.CacheHint}"
+                           FontSize="9.5"
+                           Foreground="{DynamicResource SamTextMuted}"
+                           TextWrapping="Wrap"
+                           Margin="0,6,0,0" />
             </StackPanel>
 
             <Border Grid.Row="5"

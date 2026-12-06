@@ -9,7 +9,7 @@
     <sys:String x:Key="Nav.All">Все игры</sys:String>
     <sys:String x:Key="Nav.Unearned">Есть незакрытые</sys:String>
     <sys:String x:Key="Nav.Completed">Пройдено на 100%</sys:String>
-    <sys:String x:Key="Nav.Cards">Есть дропы карточек</sys:String>
+    <sys:String x:Key="Nav.Cards">Есть карточки</sys:String>
     <sys:String x:Key="Nav.Installed">Установленные</sys:String>
     <sys:String x:Key="Nav.Tools">ИНСТРУМЕНТЫ</sys:String>
     <sys:String x:Key="Nav.Bulk">Массовые действия</sys:String>
@@ -17,7 +17,7 @@
     <sys:String x:Key="Header.Library">Библиотека</sys:String>
     <sys:String x:Key="Header.GamesCount">{0} игр</sys:String>
     <sys:String x:Key="Header.SelectedCount">Выбрано: {0}</sys:String>
-    <sys:String x:Key="Header.SelectedLabel">игр выбрано</sys:String>
+    <sys:String x:Key="Header.SelectedLabel">выбрано</sys:String>
 
     <sys:String x:Key="Search.Hint">Поиск по названию или AppID</sys:String>
 
@@ -25,7 +25,10 @@
     <sys:String x:Key="Action.Settings">Настройки</sys:String>
     <sys:String x:Key="Action.Language">Сменить язык</sys:String>
     <sys:String x:Key="Action.SelectAll">Выбрать все</sys:String>
-    <sys:String x:Key="Action.ClearSelection">Снять выделение</sys:String>
+    <sys:String x:Key="Action.ClearSelection">Снять все</sys:String>
+    <sys:String x:Key="Action.SelectGames">Выбрать игры</sys:String>
+    <sys:String x:Key="Action.Done">Готово</sys:String>
+    <sys:String x:Key="Action.LoadAllAchievements">Загрузить достижения</sys:String>
     <sys:String x:Key="Action.UnlockSelected">Получить достижения</sys:String>
     <sys:String x:Key="Action.ResetStats">Сбросить статистику</sys:String>
     <sys:String x:Key="Action.LoadAchievements">Загрузить достижения</sys:String>
@@ -50,7 +53,16 @@
     <sys:String x:Key="Status.PrivacyWarning">Профиль Steam закрыт — прогресс и карточки могут быть недоступны</sys:String>
     <sys:String x:Key="Status.Selected">Выбрано игр: {0}</sys:String>
     <sys:String x:Key="Status.Error">Ошибка: {0}</sys:String>
+    <sys:String x:Key="Scan.Loading">Загружаем прогресс достижений…</sys:String>
+    <sys:String x:Key="Scan.Batch">Обработано {0} из {1}</sys:String>
+    <sys:String x:Key="Scan.Done">Кэш обновлён: {0} игр</sys:String>
+    <sys:String x:Key="Scan.Empty">Нет игр для обновления.</sys:String>
+    <sys:String x:Key="Scan.ConfirmTitle">Обновить кэш достижений?</sys:String>
+    <sys:String x:Key="Scan.ConfirmBody">Загрузить прогресс для {0} игр? Старые данные сохранятся и обновятся.</sys:String>
+    <sys:String x:Key="Scan.Now">Обновить сейчас</sys:String>
+    <sys:String x:Key="Scan.Later">Позже</sys:String>
 
+    <sys:String x:Key="Game.CardsShort">карт.</sys:String>
     <sys:String x:Key="Game.Achievements">Достижения</sys:String>
     <sys:String x:Key="Game.Progress">Прогресс</sys:String>
     <sys:String x:Key="Game.Playtime">Наиграно</sys:String>
@@ -68,6 +80,14 @@
     <sys:String x:Key="Game.ConfirmLock">Снять все достижения этой игры? Изменения сразу уйдут в профиль Steam.</sys:String>
     <sys:String x:Key="Game.Stats">Статистика</sys:String>
     <sys:String x:Key="Game.StatsHint">Редактирование статистики появится в следующем обновлении.</sys:String>
+    <sys:String x:Key="Game.Refresh">Обновить</sys:String>
+    <sys:String x:Key="Game.Cached">Из кэша · {0:HH:mm}</sys:String>
+    <sys:String x:Key="Game.SelectedCount">Выбрано достижений: {0}</sys:String>
+    <sys:String x:Key="Game.SelectHint">Выберите достижения кликом по списку.</sys:String>
+    <sys:String x:Key="Game.UnlockSelected">Получить выбранные</sys:String>
+    <sys:String x:Key="Game.LockSelected">Сбросить выбранные</sys:String>
+    <sys:String x:Key="Game.ConfirmUnlockSelected">Получить {0} выбранных достижений? Изменения сразу уйдут в Steam.</sys:String>
+    <sys:String x:Key="Game.ConfirmLockSelected">Сбросить {0} выбранных достижений? Изменения сразу уйдут в Steam.</sys:String>
 
     <sys:String x:Key="Settings.Title">Настройки</sys:String>
     <sys:String x:Key="Settings.ApiKey">Steam Web API key</sys:String>
@@ -78,11 +98,15 @@
     <sys:String x:Key="Settings.Pattern.Diagonal">Диагональные линии</sys:String>
     <sys:String x:Key="Settings.Pattern.Dots">Точечная матрица</sys:String>
     <sys:String x:Key="Settings.CacheHours">Обновлять кэш прогресса, часов</sys:String>
+    <sys:String x:Key="Settings.CacheInterval">Интервал обновления кэша (чч:мм)</sys:String>
+    <sys:String x:Key="Settings.AutoRefresh">Обновлять кэш автоматически</sys:String>
+    <sys:String x:Key="Settings.CacheHint">Минимум 00:01. Для больших библиотек интервал автоматически увеличивается, чтобы не превысить лимит Steam API. Старые данные сохраняются: обновление только уточняет прогресс.</sys:String>
+    <sys:String x:Key="Settings.RefreshNow">Обновить кэш сейчас</sys:String>
     <sys:String x:Key="Settings.TestOk">Ключ работает: получено {0} игр.</sys:String>
     <sys:String x:Key="Settings.TestFail">Не удалось проверить ключ. Проверьте ключ и доступ к Steam.</sys:String>
 
     <sys:String x:Key="Privacy.Title">Ограниченный профиль Steam</sys:String>
-    <sys:String x:Key="Privacy.Body">Ваш профиль Steam или детали игр закрыты. Из-за этого приложение не сможет читать прогресс достижений, дропы карточек и инвентарь. Откройте Steam → Профиль → Изменить профиль → Настройки приватности и разрешите «Детали игр» и «Инвентарь» (или хотя бы для себя). Достижения при этом всё равно можно менять через локальный клиент Steam.</sys:String>
+    <sys:String x:Key="Privacy.Body">Если профиль Steam или детали игр закрыты, приложение не сможет читать прогресс достижений, дропы карточек и инвентарь. Откройте Steam → Профиль → Изменить профиль → Настройки приватности и разрешите «Детали игр» и «Инвентарь». Достижения при этом всё равно можно менять через локальный клиент Steam.</sys:String>
 
     <sys:String x:Key="Bulk.Title">Массовые действия</sys:String>
     <sys:String x:Key="Bulk.Body">Выбрано игр: {0}. Действия будут выполняться по одной игре с отчётом о результате.</sys:String>

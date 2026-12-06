@@ -118,20 +118,49 @@ public partial class App : Application
         _api = new SteamWebApiClient();
         _covers = new CoverService(storage);
         var library = new GameLibraryService(local, _api, storage);
-        var viewModel = new MainViewModel(storage, settings, local, _api, library, _covers);
+        var cache = new AchievementCache();
+        var reader = new AchievementReader(library);
+        var cards = new CardsService(storage);
+        var viewModel = new MainViewModel(
+            storage,
+            settings,
+            local,
+            _api,
+            library,
+            _covers,
+            reader,
+            cache,
+            cards);
 
-        var window = new MainWindow(viewModel, storage, settings, local, library, _covers, _api);
+        var window = new MainWindow(
+            viewModel,
+            storage,
+            settings,
+            local,
+            library,
+            _covers,
+            _api,
+            reader,
+            cache);
         MainWindow = window;
         window.Show();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(
-            e.Exception.ToString(),
-            "SAM error",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+        try
+        {
+            Services.Dialogs.Error(e.Exception.ToString());
+        }
+        catch
+        {
+            MessageBox.Show(
+                e.Exception.ToString(),
+                "SAM error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+
         e.Handled = true;
     }
 
@@ -152,14 +181,16 @@ public partial class App : Application
         _api = new SteamWebApiClient();
         var covers = new CoverService(storage);
         var library = new GameLibraryService(local, _api, storage);
+        var cache = new AchievementCache();
         var reader = new AchievementReader(library);
-        var writer = new BulkRunner(library);
+        var writer = new BulkRunner(library, cache);
         var details = new GameDetailsViewModel(
             game,
             library,
             storage,
             covers,
             reader,
+            cache,
             writer,
             settings,
             storage.GetApiKey(settings),
@@ -190,11 +221,12 @@ public partial class App : Application
         _api = new SteamWebApiClient();
         var covers = new CoverService(storage);
         var library = new GameLibraryService(local, _api, storage);
+        var cache = new AchievementCache();
         var item = new GameItemViewModel(summary, covers);
         var viewModel = new BulkViewModel(
             BulkAction.UnlockAll,
             new[] { item },
-            new BulkRunner(library),
+            new BulkRunner(library, cache),
             storage.GetApiKey(settings),
             user?.SteamId ?? settings.LastSteamId)
         {

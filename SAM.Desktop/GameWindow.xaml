@@ -1,7 +1,9 @@
 ﻿<Window x:Class="SAM.Desktop.GameWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:SAM.Desktop.Behaviors"
         Title="{Binding Title}"
+        Icon="pack://application:,,,/Assets/sam.ico"
         Width="1020"
         Height="780"
         MinWidth="820"
@@ -75,11 +77,19 @@
                                          Maximum="100"
                                          Value="{Binding ProgressValue, Mode=OneWay}"
                                          VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding ProgressText}"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource SamTextSecondary}"
-                                       Margin="10,0,0,0" />
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0">
+                                <TextBlock Text="&#x1F3C6;"
+                                           FontFamily="Segoe UI Emoji" Foreground="{DynamicResource SamAccentHover}"
+                                           FontSize="10"
+                                           Margin="0,0,4,0" />
+                                <TextBlock Text="{Binding ProgressText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SamTextSecondary}" />
+                            </StackPanel>
                         </Grid>
 
                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
@@ -107,7 +117,7 @@
                                 Command="{Binding LoadAchievementsCommand}"
                                 IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBool}}"
                                 Margin="0,0,0,6">
-                            <TextBlock Text="{DynamicResource Action.LoadAchievements}" FontSize="11" />
+                            <TextBlock Text="{Binding LoadButtonText}" FontSize="11" />
                         </Button>
                         <Button Style="{StaticResource SamSecondaryButton}"
                                 Command="{Binding OpenStoreCommand}"
@@ -115,15 +125,15 @@
                             <TextBlock Text="{DynamicResource Action.OpenStore}" FontSize="11" />
                         </Button>
                         <Button Style="{StaticResource SamSecondaryButton}"
-                                Command="{Binding UnlockAllCommand}"
-                                IsEnabled="{Binding IsLoaded}"
+                                Command="{Binding UnlockSelectedCommand}"
+                                IsEnabled="{Binding HasSelectedAchievements}"
                                 Margin="0,0,0,6">
-                            <TextBlock Text="{DynamicResource Action.UnlockAll}" FontSize="11" />
+                            <TextBlock Text="{DynamicResource Game.UnlockSelected}" FontSize="11" />
                         </Button>
                         <Button Style="{StaticResource SamSecondaryButton}"
-                                Command="{Binding LockAllCommand}"
-                                IsEnabled="{Binding IsLoaded}">
-                            <TextBlock Text="{DynamicResource Action.LockAll}" FontSize="11" />
+                                Command="{Binding LockSelectedCommand}"
+                                IsEnabled="{Binding HasSelectedAchievements}">
+                            <TextBlock Text="{DynamicResource Game.LockSelected}" FontSize="11" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -191,11 +201,11 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <Border Padding="14,10"
+                            <Border Padding="12,8"
                                     BorderBrush="{DynamicResource SamBorder}"
                                     BorderThickness="0,0,0,1">
                                 <Grid>
-                                    <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource Game.Achievements}"
                                                    FontSize="12"
                                                    FontWeight="SemiBold" />
@@ -206,37 +216,81 @@
                                                        FontSize="9.5"
                                                        Foreground="{DynamicResource SamTextSecondary}" />
                                         </Border>
+                                        <Border Style="{StaticResource SamChip}"
+                                                Background="{DynamicResource SamAccentSoft}"
+                                                Margin="8,0,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#x1F3C6;"
+                                                           FontFamily="Segoe UI Emoji" Foreground="{DynamicResource SamAccentHover}"
+                                                           FontSize="9"
+                                                           Margin="0,0,4,0" />
+                                                <TextBlock Text="{Binding SelectedAchievementsCount}"
+                                                           FontSize="9.5"
+                                                           Foreground="{DynamicResource SamAccentHover}" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding StatusText}"
-                                               HorizontalAlignment="Right"
-                                               FontSize="10.5"
-                                               Foreground="{DynamicResource SamTextMuted}" />
+                                    <StackPanel HorizontalAlignment="Right"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StatusText}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource SamTextMuted}"
+                                                   Margin="0,0,10,0"
+                                                   VerticalAlignment="Center" />
+                                        <Button Style="{StaticResource SamSecondaryButton}"
+                                                Command="{Binding SelectAllAchievementsCommand}"
+                                                Padding="9,5"
+                                                Margin="0,0,5,0">
+                                            <TextBlock Text="{DynamicResource Action.SelectAll}" FontSize="9.5" />
+                                        </Button>
+                                        <Button Style="{StaticResource SamSecondaryButton}"
+                                                Command="{Binding ClearAchievementSelectionCommand}"
+                                                Padding="9,5">
+                                            <TextBlock Text="{DynamicResource Action.ClearSelection}" FontSize="9.5" />
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
 
                             <ListBox Grid.Row="1"
                                      ItemsSource="{Binding Achievements}"
+                                     SelectionMode="Multiple"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Padding="0"
                                      VirtualizingPanel.IsVirtualizing="True"
                                      VirtualizingPanel.VirtualizationMode="Recycling"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     behaviors:SmoothScroll.IsEnabled="True">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource SamText}" />
                                         <Setter Property="Padding" Value="0" />
                                         <Setter Property="Margin" Value="0" />
+                                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border x:Name="Root" Background="Transparent">
+                                                    <Border x:Name="Root"
+                                                            Background="Transparent"
+                                                            BorderBrush="Transparent"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Margin="5,1">
                                                         <ContentPresenter />
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
                                                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource SamSurfaceHover}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource SamAccent}" />
+                                                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource SamAccentSoft}" />
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -333,4 +387,3 @@
         </Grid>
     </Grid>
 </Window>
-

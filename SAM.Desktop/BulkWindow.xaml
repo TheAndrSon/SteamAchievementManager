@@ -1,7 +1,9 @@
 <Window x:Class="SAM.Desktop.BulkWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:SAM.Desktop.Behaviors"
         Title="{Binding Title}"
+        Icon="pack://application:,,,/Assets/sam.ico"
         Width="780"
         Height="620"
         MinWidth="620"
@@ -55,7 +57,8 @@
                          BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizing="True"
-                         VirtualizingPanel.VirtualizationMode="Recycling">
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         behaviors:SmoothScroll.IsEnabled="True">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -135,6 +138,7 @@
                 <CheckBox Content="{DynamicResource Bulk.DryRun}"
                           IsChecked="{Binding DryRun, Mode=TwoWay}"
                           IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"
+                          Foreground="{DynamicResource SamText}"
                           VerticalAlignment="Center"
                           Margin="0,0,16,0"
                           FontSize="10.5" />

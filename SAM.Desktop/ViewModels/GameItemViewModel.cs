@@ -24,6 +24,26 @@ public partial class GameItemViewModel : ObservableObject
     public string AppIdText => AppId.ToString(CultureInfo.InvariantCulture);
     public string Initial => string.IsNullOrWhiteSpace(Name) ? "?" : Name[..1].ToUpperInvariant();
 
+    public void UpdateFrom(GameSummary updated)
+    {
+        Game.Name = updated.Name;
+        Game.IsInstalled = updated.IsInstalled;
+        Game.InstallDir = updated.InstallDir;
+        Game.PlaytimeMinutes = updated.PlaytimeMinutes;
+        Game.LastPlayed = updated.LastPlayed;
+        Game.IconHash = updated.IconHash;
+        Game.AchievementTotal = updated.AchievementTotal;
+        Game.AchievementUnlocked = updated.AchievementUnlocked;
+        Game.ProgressKnown = updated.ProgressKnown;
+        Game.ProgressFetchedAt = updated.ProgressFetchedAt;
+        Game.CardDropsRemaining = updated.CardDropsRemaining;
+        Game.HasTradingCards = updated.HasTradingCards;
+        Game.BadgeLevel = updated.BadgeLevel;
+        Game.CardsOwned = updated.CardsOwned;
+        Game.CardsInSet = updated.CardsInSet;
+        OnPropertyChanged(string.Empty);
+    }
+
     public int AchievementTotal => Game.AchievementTotal;
     public int AchievementUnlocked => Game.AchievementUnlocked;
     public bool ProgressKnown => Game.ProgressKnown;
@@ -67,9 +87,33 @@ public partial class GameItemViewModel : ObservableObject
         : "";
 
     public bool HasCardDrops => Game.CardDropsRemaining is > 0;
+    public bool HasTradingCards => Game.HasTradingCards;
     public string CardDropsText => Game.CardDropsRemaining is > 0
         ? Game.CardDropsRemaining.Value.ToString()
         : "";
+
+    public string CardsBadgeText => Game.CardDropsRemaining is > 0
+        ? Game.CardDropsRemaining.Value.ToString()
+        : App.GetString("Game.CardsShort");
+
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(CardsBadgeText));
+    }
+
+    public void ApplyProgress(int unlocked, int total, DateTimeOffset fetchedAt)
+    {
+        if (total <= 0)
+        {
+            return;
+        }
+
+        Game.AchievementTotal = total;
+        Game.AchievementUnlocked = Math.Clamp(unlocked, 0, total);
+        Game.ProgressKnown = true;
+        Game.ProgressFetchedAt = fetchedAt;
+        OnPropertyChanged(string.Empty);
+    }
 
     [ObservableProperty]
     private bool _isSelected;

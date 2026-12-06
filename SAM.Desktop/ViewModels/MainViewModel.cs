@@ -1,13 +1,15 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows.Data;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SAM.Core.Diagnostics;
 using SAM.Core.Models;
 using SAM.Core.Steam;
 using SAM.Core.Storage;
 using SAM.Desktop.Services;
-using SAM.Core.Diagnostics;
 
 namespace SAM.Desktop.ViewModels;
 
@@ -26,9 +28,15 @@ public partial class MainViewModel : ObservableObject
     private readonly SteamWebApiClient _api;
     private readonly GameLibraryService _library;
     private readonly CoverService _covers;
+    private readonly AchievementReader _reader;
+    private readonly AchievementCache _cache;
+    private readonly CardsService _cards;
+    private readonly DispatcherTimer _autoRefreshTimer;
     private string? _apiKey;
     private ulong _steamId;
     private bool _initialized;
+    private int _scanTotal;
+    private int _scanDone;
 
     public MainViewModel(
         AppStorage storage,
@@ -36,7 +44,10 @@ public partial class MainViewModel : ObservableObject
         LocalSteam local,
         SteamWebApiClient api,
         GameLibraryService library,
-        CoverService covers)
+        CoverService covers,
+        AchievementReader reader,
+        AchievementCache cache,
+        CardsService cards)
     {
         _storage = storage;
         _settings = settings;
@@ -44,6 +55,9 @@ public partial class MainViewModel : ObservableObject
         _api = api;
         _library = library;
         _covers = covers;
+        _reader = reader;
+        _cache = cache;
+        _cards = cards;
 
         GamesView = CollectionViewSource.GetDefaultView(Games);
         GamesView.Filter = FilterGame;
@@ -57,6 +71,9 @@ public partial class MainViewModel : ObservableObject
             new(LibraryFilter.Installed, ""),
         };
         _selectedFilter = Filters[0];
+
+        _autoRefreshTimer = new DispatcherTimer();
+        _autoRefreshTimer.Tick += OnAutoRefreshTick;
         RefreshLocalization();
     }
 
@@ -105,9 +122,35 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _activeFilterTitle = "";
 
+    [ObservableProperty]
+    private bool _isSelectionMode;
+
+    [ObservableProperty]
+    private bool _isScanning;
+
+    [ObservableProperty]
+    private double _scanProgress;
+
+    [ObservableProperty]
+    private string _scanStatus = "";
+
+    [ObservableProperty]
+    private bool _needsProgressRefresh;
+
     public string VisibleCountText => VisibleCount.ToString("N0");
     public string SelectedCountText => SelectedCount.ToString("N0");
     public string LanguageButtonText => App.CurrentLanguage == "ru" ? "EN" : "RU";
+    public bool SelectionControlsVisible => IsSelectionMode;
+    public string SelectionModeButtonText => IsSelectionMode
+        ? App.GetString("Action.Done")
+        : App.GetString("Action.SelectGames");
+    public bool ShowSelectionBar => IsSelectionMode && HasSelection;
+
+    public int CacheIntervalMinutes =>
+        ParseIntervalMinutes(_settings.CacheRefreshInterval, 30);
+
+    public int SafeAutoMinutes =>
+        Math.Max(1, (int)Math.Ceiling(Games.Count * 0.018));
 
     partial void OnSelectedFilterChanged(FilterOption? value)
     {
@@ -133,6 +176,22 @@ public partial class MainViewModel : ObservableObject
         HasSelection = value > 0;
     }
 
+    partial void OnHasSelectionChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowSelectionBar));
+    }
+
+    partial void OnIsSelectionModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SelectionControlsVisible));
+        OnPropertyChanged(nameof(SelectionModeButtonText));
+        OnPropertyChanged(nameof(ShowSelectionBar));
+        if (!value)
+        {
+            ClearSelection();
+        }
+    }
+
     public async Task InitializeAsync()
     {
         if (_initialized)
@@ -148,7 +207,7 @@ public partial class MainViewModel : ObservableObject
         SteamUserName = string.IsNullOrWhiteSpace(user?.PersonaName)
             ? "Steam user"
             : user!.PersonaName;
-        SteamIdText = _steamId == 0 ? "" : _steamId.ToString();
+        SteamIdText = _steamId == 0 ? "" : _steamId.ToString(CultureInfo.InvariantCulture);
         _apiKey = _storage.GetApiKey(_settings);
 
         if (user is not null && _settings.LastSteamId != user.SteamId)
@@ -158,6 +217,8 @@ public partial class MainViewModel : ObservableObject
         }
 
         await ReloadAsync(false).ConfigureAwait(true);
+        await LoadCardDataAsync(false).ConfigureAwait(true);
+        StartAutoRefresh();
         Log.Write("InitializeAsync end");
     }
 
@@ -167,9 +228,15 @@ public partial class MainViewModel : ObservableObject
         await ReloadAsync(true).ConfigureAwait(true);
     }
 
+    [RelayCommand]
+    private async Task LoadAllAchievementsAsync()
+    {
+        await RefreshProgressAsync(true, false).ConfigureAwait(true);
+    }
+
     private async Task ReloadAsync(bool force)
     {
-        if (IsBusy)
+        if (IsBusy || IsScanning)
         {
             return;
         }
@@ -182,35 +249,18 @@ public partial class MainViewModel : ObservableObject
             LibraryLoadResult result = await _library
                 .LoadAsync(_apiKey, _steamId, _settings.CacheHours, force)
                 .ConfigureAwait(true);
-            Log.Write($"ReloadAsync result games={result.Games.Count} usedApi={result.UsedWebApi} warning={result.Warning}");
+            Log.Write(
+                $"ReloadAsync result games={result.Games.Count} usedApi={result.UsedWebApi} warning={result.Warning}");
 
-            foreach (GameItemViewModel old in Games)
-            {
-                old.PropertyChanged -= OnGamePropertyChanged;
-            }
-
-            Games.Clear();
-            foreach (GameSummary game in result.Games)
-            {
-                var item = new GameItemViewModel(game, _covers);
-                item.PropertyChanged += OnGamePropertyChanged;
-                Games.Add(item);
-            }
-
+            MergeLibrary(result.Games, result.IsComplete);
             UpdateCounts();
             RefreshView();
-            SelectedCount = 0;
-
-            if (Games.Count == 0)
-            {
-                StatusText = App.GetString("Empty.NoGames");
-            }
-            else
-            {
-                StatusText = App.Format("Status.Loaded", Games.Count);
-            }
-
+            SelectedCount = Games.Count(g => g.IsSelected);
+            StatusText = Games.Count == 0
+                ? App.GetString("Empty.NoGames")
+                : App.Format("Status.Loaded", Games.Count);
             NoticeText = result.UsedWebApi ? "" : App.GetString("Status.NoApiKey");
+            NeedsProgressRefresh = ComputeNeedsRefresh();
             if (!string.IsNullOrWhiteSpace(result.Warning))
             {
                 WarningRequested?.Invoke(this, result.Warning);
@@ -225,6 +275,216 @@ public partial class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    private void MergeLibrary(IReadOnlyList<GameSummary> incoming, bool removeMissing)
+    {
+        var existing = Games.ToDictionary(g => g.AppId);
+        var seen = new HashSet<uint>();
+        foreach (GameSummary summary in incoming)
+        {
+            seen.Add(summary.AppId);
+            if (existing.TryGetValue(summary.AppId, out GameItemViewModel? item))
+            {
+                item.UpdateFrom(summary);
+            }
+            else
+            {
+                item = new GameItemViewModel(summary, _covers);
+                item.PropertyChanged += OnGamePropertyChanged;
+                Games.Add(item);
+            }
+        }
+
+        if (!removeMissing)
+        {
+            return;
+        }
+
+        foreach (GameItemViewModel item in Games.ToList())
+        {
+            if (!seen.Contains(item.AppId))
+            {
+                item.PropertyChanged -= OnGamePropertyChanged;
+                Games.Remove(item);
+            }
+        }
+    }
+
+    private async Task RefreshProgressAsync(bool force, bool silent)
+    {
+        if (IsScanning || IsBusy || Games.Count == 0)
+        {
+            if (!silent && Games.Count == 0)
+            {
+                StatusText = App.GetString("Scan.Empty");
+            }
+
+            return;
+        }
+
+        IsScanning = true;
+        ScanProgress = 0;
+        ScanStatus = App.GetString("Scan.Loading");
+        _scanTotal = Games.Count;
+        _scanDone = 0;
+        Log.Write($"Progress scan start: {_scanTotal} games, api={_apiKey is not null}");
+
+        try
+        {
+            DateTimeOffset now = DateTimeOffset.Now;
+            if (!string.IsNullOrWhiteSpace(_apiKey) && _steamId != 0)
+            {
+                foreach (GameItemViewModel[] batch in Games.Chunk(100))
+                {
+                    IReadOnlyList<AchievementProgress> progress = await _api
+                        .GetAchievementsProgressAsync(
+                            _apiKey,
+                            _steamId,
+                            batch.Select(g => g.AppId).ToList())
+                        .ConfigureAwait(true);
+
+                    var byId = progress.ToDictionary(p => p.AppId);
+                    foreach (GameItemViewModel item in batch)
+                    {
+                        if (byId.TryGetValue(item.AppId, out AchievementProgress? entry) &&
+                            entry.Total > 0)
+                        {
+                            item.ApplyProgress(entry.Unlocked, entry.Total, now);
+                        }
+                    }
+
+                    _scanDone += batch.Length;
+                    UpdateScanProgress();
+                    await Task.Delay(80).ConfigureAwait(true);
+                }
+            }
+            else
+            {
+                foreach (GameItemViewModel item in Games.Where(g => g.IsInstalled).ToList())
+                {
+                    try
+                    {
+                        GameAchievements? data = await _reader
+                            .ReadAsync(item.Game, _apiKey, _steamId)
+                            .ConfigureAwait(true);
+                        if (data is not null && data.Definitions.Count > 0)
+                        {
+                            item.ApplyProgress(
+                                data.States.Count(s => s.IsAchieved),
+                                data.Definitions.Count,
+                                now);
+                            _cache.Set(item.AppId, data);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Local progress failed for {item.AppId}", ex);
+                    }
+
+                    _scanDone++;
+                    UpdateScanProgress();
+                }
+            }
+
+            await SaveProgressCacheAsync(now).ConfigureAwait(true);
+            await LoadCardDataAsync(false).ConfigureAwait(true);
+            UpdateCounts();
+            RefreshView();
+            SelectedCount = Games.Count(g => g.IsSelected);
+            ScanProgress = 100;
+            ScanStatus = App.Format("Scan.Done", _scanTotal);
+            StatusText = ScanStatus;
+            NeedsProgressRefresh = false;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Error("Progress scan failed", ex);
+            StatusText = App.Format("Status.Error", ex.Message);
+        }
+        finally
+        {
+            IsScanning = false;
+            if (!string.IsNullOrWhiteSpace(_apiKey))
+            {
+                StartAutoRefresh();
+            }
+        }
+    }
+
+    private void UpdateScanProgress()
+    {
+        ScanProgress = _scanTotal == 0 ? 0 : Math.Clamp(_scanDone * 100.0 / _scanTotal, 0, 100);
+        ScanStatus = App.Format("Scan.Batch", _scanDone, _scanTotal);
+    }
+
+    private async Task SaveProgressCacheAsync(DateTimeOffset now)
+    {
+        Dictionary<uint, CachedProgress> cache = _storage.LoadProgressCache();
+        foreach (GameItemViewModel item in Games)
+        {
+            if (!item.ProgressKnown || item.AchievementTotal <= 0)
+            {
+                continue;
+            }
+
+            cache[item.AppId] = new CachedProgress
+            {
+                Unlocked = item.AchievementUnlocked,
+                Total = item.AchievementTotal,
+                AllUnlocked = item.AchievementUnlocked >= item.AchievementTotal,
+                FetchedAt = item.Game.ProgressFetchedAt ?? now,
+            };
+        }
+
+        await _storage.SaveProgressCacheAsync(cache).ConfigureAwait(true);
+    }
+
+    private bool ComputeNeedsRefresh()
+    {
+        DateTimeOffset? last = Games
+            .Where(g => g.Game.ProgressFetchedAt is not null)
+            .Select(g => g.Game.ProgressFetchedAt)
+            .Max();
+        if (last is null)
+        {
+            return Games.Count > 0;
+        }
+
+        return last.Value.AddMinutes(Math.Max(1, CacheIntervalMinutes)) < DateTimeOffset.Now;
+    }
+
+    private void StartAutoRefresh()
+    {
+        _autoRefreshTimer.Stop();
+        if (!_settings.AutoRefreshCache)
+        {
+            return;
+        }
+
+        int minutes = Math.Max(1, CacheIntervalMinutes);
+        if (!string.IsNullOrWhiteSpace(_apiKey))
+        {
+            minutes = Math.Max(minutes, SafeAutoMinutes);
+        }
+
+        _autoRefreshTimer.Interval = TimeSpan.FromMinutes(minutes);
+        _autoRefreshTimer.Start();
+    }
+
+    private async void OnAutoRefreshTick(object? sender, EventArgs e)
+    {
+        if (IsBusy || IsScanning || Games.Count == 0)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_apiKey))
+        {
+            return;
+        }
+
+        await RefreshProgressAsync(false, true).ConfigureAwait(true);
     }
 
     private void ApplyFilter()
@@ -261,7 +521,7 @@ public partial class MainViewModel : ObservableObject
         {
             LibraryFilter.Unearned => game.HasUnearned,
             LibraryFilter.Completed => game.IsCompleted,
-            LibraryFilter.Cards => game.Game.CardDropsRemaining is > 0,
+            LibraryFilter.Cards => game.Game.HasTradingCards,
             LibraryFilter.Installed => game.IsInstalled,
             _ => true,
         };
@@ -275,10 +535,36 @@ public partial class MainViewModel : ObservableObject
             {
                 LibraryFilter.Unearned => Games.Count(g => g.HasUnearned),
                 LibraryFilter.Completed => Games.Count(g => g.IsCompleted),
-                LibraryFilter.Cards => Games.Count(g => g.Game.CardDropsRemaining is > 0),
+                LibraryFilter.Cards => Games.Count(g => g.Game.HasTradingCards),
                 LibraryFilter.Installed => Games.Count(g => g.IsInstalled),
                 _ => Games.Count,
             };
+        }
+    }
+
+    private async Task LoadCardDataAsync(bool force)
+    {
+        if (_steamId == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            IReadOnlySet<uint> cardIds = await _cards
+                .GetCardAppIdsAsync(_steamId, force)
+                .ConfigureAwait(true);
+            foreach (GameItemViewModel game in Games)
+            {
+                game.Game.HasTradingCards = cardIds.Contains(game.AppId);
+            }
+
+            UpdateCounts();
+            RefreshView();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Error("Card data failed", ex);
         }
     }
 
@@ -291,8 +577,19 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ToggleSelectionMode()
+    {
+        IsSelectionMode = !IsSelectionMode;
+    }
+
+    [RelayCommand]
     private void SelectAllFiltered()
     {
+        if (!IsSelectionMode)
+        {
+            return;
+        }
+
         foreach (GameItemViewModel game in GamesView.Cast<GameItemViewModel>())
         {
             game.IsSelected = true;
@@ -306,6 +603,8 @@ public partial class MainViewModel : ObservableObject
         {
             game.IsSelected = false;
         }
+
+        SelectedCount = 0;
     }
 
     [RelayCommand]
@@ -384,12 +683,18 @@ public partial class MainViewModel : ObservableObject
             ActiveFilterTitle = SelectedFilter.Title;
         }
 
+        foreach (GameItemViewModel game in Games)
+        {
+            game.RefreshLocalization();
+        }
+
         if (string.IsNullOrWhiteSpace(NoticeText))
         {
             NoticeText = _apiKey is null ? App.GetString("Status.NoApiKey") : "";
         }
 
         OnPropertyChanged(nameof(LanguageButtonText));
+        OnPropertyChanged(nameof(SelectionModeButtonText));
     }
 
     public void OnSettingsChanged()
@@ -397,10 +702,56 @@ public partial class MainViewModel : ObservableObject
         _apiKey = _storage.GetApiKey(_settings);
         NoticeText = _apiKey is null ? App.GetString("Status.NoApiKey") : "";
         RefreshLocalization();
+        StartAutoRefresh();
+        NeedsProgressRefresh = ComputeNeedsRefresh();
     }
 
     public Task ReloadFromSettingsAsync()
     {
         return ReloadAsync(true);
+    }
+
+    public async Task RefreshFromSettingsAsync()
+    {
+        await RefreshProgressAsync(true, false).ConfigureAwait(true);
+    }
+
+    public async Task PromptStartupCacheAsync()
+    {
+        if (!NeedsProgressRefresh || Games.Count == 0)
+        {
+            return;
+        }
+
+        bool confirmed = Dialogs.Confirm(
+            App.GetString("Scan.ConfirmTitle"),
+            App.Format("Scan.ConfirmBody", Games.Count),
+            App.GetString("Scan.Now"),
+            App.GetString("Scan.Later"));
+        if (confirmed)
+        {
+            await RefreshProgressAsync(true, false).ConfigureAwait(true);
+        }
+    }
+
+    private static int ParseIntervalMinutes(string? value, int fallback)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
+        if (TimeSpan.TryParseExact(
+                value.Trim(),
+                @"hh\:mm",
+                CultureInfo.InvariantCulture,
+                out TimeSpan parsed) ||
+            TimeSpan.TryParse(value.Trim(), CultureInfo.InvariantCulture, out parsed))
+        {
+            int minutes = (int)Math.Round(parsed.TotalMinutes);
+            return Math.Clamp(minutes, 1, 24 * 60);
+        }
+
+        return fallback;
     }
 }

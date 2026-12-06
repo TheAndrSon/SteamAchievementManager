@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -10,7 +11,7 @@ public sealed class SteamWebApiClient : IDisposable
 {
     private const string BaseUrl = "https://api.steampowered.com/";
     private readonly HttpClient _http;
-    private readonly SemaphoreSlim _gate = new(4, 4);
+    private readonly SemaphoreSlim _gate = new(10, 10);
 
     public SteamWebApiClient(HttpClient? http = null)
     {
@@ -62,40 +63,31 @@ public sealed class SteamWebApiClient : IDisposable
             return Array.Empty<AchievementProgress>();
         }
 
-        var results = new List<AchievementProgress>(appIds.Count);
-        foreach (uint[] batch in appIds.Distinct().Chunk(100))
+        // IPlayerService/GetAchievementsProgress requires an OAuth access token
+        // and returns 401 for a regular Web API key. The public key can read the
+        // same data per game through ISteamUserStats/GetPlayerAchievements, so
+        // use that as the portable path. Requests are throttled by GetJsonAsync.
+        var results = new ConcurrentBag<AchievementProgress>();
+        var tasks = appIds.Distinct().Select(async appId =>
         {
-            var query = new List<string>
+            GameAchievements? data = await GetPlayerAchievementsAsync(
+                    apiKey,
+                    steamId,
+                    appId,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (data is null)
             {
-                $"key={Uri.EscapeDataString(apiKey)}",
-                $"steamid={steamId.ToString(CultureInfo.InvariantCulture)}",
-                "format=json",
-            };
-            for (int i = 0; i < batch.Length; i++)
-            {
-                query.Add($"appids[{i}]={batch[i].ToString(CultureInfo.InvariantCulture)}");
+                return;
             }
 
-            string url = "IPlayerService/GetAchievementsProgress/v1/?" + string.Join("&", query);
-            AchievementsProgressResponse? response =
-                await GetJsonAsync<AchievementsProgressResponse>(url, cancellationToken)
-                    .ConfigureAwait(false);
-            if (response?.Response?.Progress is null)
-            {
-                continue;
-            }
+            int total = data.States.Count;
+            int unlocked = data.States.Count(s => s.IsAchieved);
+            results.Add(new AchievementProgress(appId, unlocked, total, total > 0 && unlocked >= total));
+        });
 
-            foreach (AchievementProgressEntry entry in response.Response.Progress)
-            {
-                results.Add(new AchievementProgress(
-                    entry.AppId,
-                    entry.Unlocked,
-                    entry.Total,
-                    entry.AllUnlocked));
-            }
-        }
-
-        return results;
+        await Task.WhenAll(tasks).ConfigureAwait(false);
+        return results.ToList();
     }
 
     public async Task<GameAchievements?> GetPlayerAchievementsAsync(
@@ -122,7 +114,7 @@ public sealed class SteamWebApiClient : IDisposable
             .Where(a => !string.IsNullOrWhiteSpace(a.ApiName))
             .Select(a => new AchievementState(
                 a.ApiName!,
-                a.Achieved,
+                a.Achieved != 0,
                 a.UnlockTime > 0
                     ? DateTimeOffset.FromUnixTimeSeconds(a.UnlockTime).ToLocalTime()
                     : null))
@@ -232,6 +224,10 @@ public sealed class SteamWebApiClient : IDisposable
                     await Task.Delay(TimeSpan.FromSeconds(1 + attempt), cancellationToken)
                         .ConfigureAwait(false);
                 }
+                catch (System.Text.Json.JsonException)
+                {
+                    return null;
+                }
             }
 
             return null;
@@ -286,7 +282,7 @@ public sealed class SteamWebApiClient : IDisposable
 
     private sealed record PlayerAchievementEntry(
         [property: JsonPropertyName("apiname")] string? ApiName,
-        [property: JsonPropertyName("achieved")] bool Achieved,
+        [property: JsonPropertyName("achieved")] int Achieved,
         [property: JsonPropertyName("unlocktime")] long UnlockTime);
 
     private sealed record SchemaForGameResponse(

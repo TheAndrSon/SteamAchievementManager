@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly SteamWebApiClient _api;
     private readonly Services.BulkRunner _bulkRunner;
     private readonly Services.AchievementReader _achievementReader;
+    private readonly Services.AchievementCache _achievementCache;
 
     public MainWindow(
         MainViewModel viewModel,
@@ -26,17 +27,21 @@ public partial class MainWindow : Window
         LocalSteam local,
         GameLibraryService library,
         Services.CoverService covers,
-        SteamWebApiClient api)
+        SteamWebApiClient api,
+        Services.AchievementReader achievementReader,
+        Services.AchievementCache achievementCache)
     {
         InitializeComponent();
         _viewModel = viewModel;
-        _storage = storage;        _settings = settings;
+        _storage = storage;
+        _settings = settings;
         _local = local;
         _library = library;
         _covers = covers;
         _api = api;
-        _bulkRunner = new Services.BulkRunner(library);
-        _achievementReader = new Services.AchievementReader(library);
+        _achievementReader = achievementReader;
+        _achievementCache = achievementCache;
+        _bulkRunner = new Services.BulkRunner(library, achievementCache);
 
         DataContext = viewModel;
         Services.WindowTheme.Apply(this);
@@ -52,11 +57,12 @@ public partial class MainWindow : Window
         try
         {
             await _viewModel.InitializeAsync();
+            await _viewModel.PromptStartupCacheAsync();
         }
         catch (Exception ex)
         {
             SAM.Core.Diagnostics.Log.Error("OnLoaded failed", ex);
-            MessageBox.Show(this, ex.ToString(), "SAM", MessageBoxButton.OK, MessageBoxImage.Error);
+            Services.Dialogs.Error(ex.ToString());
         }
     }
 
@@ -69,6 +75,7 @@ public partial class MainWindow : Window
             _storage,
             _covers,
             _achievementReader,
+            _achievementCache,
             _bulkRunner,
             _settings,
             apiKey,
@@ -77,19 +84,26 @@ public partial class MainWindow : Window
         window.Show();
     }
 
-    private void OnSettingsRequested(object? sender, EventArgs e)
+    private async void OnSettingsRequested(object? sender, EventArgs e)
     {
         var window = new SettingsWindow(_storage, _settings, _api, _local) { Owner = this };
         if (window.ShowDialog() == true)
         {
             _viewModel.OnSettingsChanged();
-            _ = _viewModel.ReloadFromSettingsAsync();
+            if (window.RefreshAfterClose)
+            {
+                await _viewModel.RefreshFromSettingsAsync();
+            }
+            else
+            {
+                await _viewModel.ReloadFromSettingsAsync();
+            }
         }
     }
 
     private void OnWarningRequested(object? sender, string message)
     {
-        MessageBox.Show(this, message, "SAM", MessageBoxButton.OK, MessageBoxImage.Warning);
+        Services.Dialogs.Info(message);
     }
 
     private void OnBulkRequested(
@@ -108,13 +122,12 @@ public partial class MainWindow : Window
                          (request.Action == BulkAction.ResetStats
                              ? App.GetString("Bulk.ResetWarning")
                              : App.GetString("Bulk.Warning"));
-        MessageBoxResult result = MessageBox.Show(
-            this,
-            message,
-            action,
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-        if (result != MessageBoxResult.Yes)
+        if (!Services.Dialogs.Confirm(
+                action,
+                message,
+                App.GetString("Common.Yes"),
+                App.GetString("Common.No"),
+                request.Action == BulkAction.ResetStats))
         {
             return;
         }
@@ -132,16 +145,22 @@ public partial class MainWindow : Window
 
     private void OnGameListPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ClickCount < 2)
+        if (FindAncestor<ListBoxItem>((DependencyObject)e.OriginalSource)?.DataContext
+            is not GameItemViewModel game)
         {
             return;
         }
 
-        if (FindAncestor<ListBoxItem>((DependencyObject)e.OriginalSource)?.DataContext
-            is GameItemViewModel game)
+        if (e.ClickCount >= 2)
         {
             e.Handled = true;
             _viewModel.OpenGame(game);
+            return;
+        }
+
+        if (!_viewModel.IsSelectionMode)
+        {
+            e.Handled = true;
         }
     }
 

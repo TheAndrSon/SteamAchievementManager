@@ -1,0 +1,80 @@
+<Window x:Class="SAM.Desktop.DialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="540"
+        SizeToContent="Height"
+        Icon="pack://application:,,,/Assets/sam.ico"        MinHeight="220"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SamBackground}"
+        Foreground="{DynamicResource SamText}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Rectangle Fill="{DynamicResource AppPatternBrush}" IsHitTestVisible="False" />
+        <Grid Margin="22,20,22,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="46" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="38"
+                        Height="38"
+                        CornerRadius="19"
+                        Background="{DynamicResource SamSurfaceAlt}"
+                        BorderBrush="{DynamicResource SamBorder}"
+                        BorderThickness="1"
+                        VerticalAlignment="Top">
+                    <TextBlock x:Name="IconText"
+                               Text="&#xE7BA;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="18"
+                               Foreground="{DynamicResource SamWarning}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="TitleText"
+                           Grid.Column="1"
+                           Margin="10,2,0,0"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Top" />
+            </Grid>
+
+            <TextBlock x:Name="MessageText"
+                       Grid.Row="1"
+                       Margin="0,14,0,0"
+                       FontSize="11.5"
+                       LineHeight="18"
+                       Foreground="{DynamicResource SamTextSecondary}"
+                       TextWrapping="Wrap" />
+
+            <StackPanel Grid.Row="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,20,0,0">
+                <Button x:Name="NoButton"
+                        Style="{StaticResource SamSecondaryButton}"
+                        Click="OnNo"
+                        Margin="0,0,8,0"
+                        Padding="16,7">
+                    <TextBlock Text="{DynamicResource Common.No}" FontSize="11" />
+                </Button>
+                <Button x:Name="YesButton"
+                        Style="{StaticResource SamPrimaryButton}"
+                        Click="OnYes"
+                        Padding="16,7">
+                    <TextBlock x:Name="YesText" Text="{DynamicResource Common.Ok}" FontSize="11" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

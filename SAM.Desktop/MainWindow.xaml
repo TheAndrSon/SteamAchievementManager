@@ -4,6 +4,7 @@
         xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
         xmlns:behaviors="clr-namespace:SAM.Desktop.Behaviors"
         Title="{DynamicResource App.Title}"
+        Icon="pack://application:,,,/Assets/sam.ico"
         Width="1360"
         Height="860"
         MinWidth="1060"
@@ -38,28 +39,15 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="34"
-                                Height="34"
-                                Margin="0,0,11,0"
-                                Background="{DynamicResource SamAccentSoft}"
-                                BorderBrush="{DynamicResource SamAccent}"
-                                BorderThickness="1"
-                                CornerRadius="5">
-                            <TextBlock Text="S"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="17"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource SamAccentHover}" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource App.Title}"
-                                       FontSize="13.5"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="{DynamicResource App.Subtitle}"
-                                       FontSize="10"
-                                       Foreground="{DynamicResource SamTextMuted}" />
-                        </StackPanel>
+                        <Image Source="/Assets/sam-logo.png"
+                               Width="34"
+                               Height="34"
+                               Margin="0,0,11,0"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="{DynamicResource App.Title}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
 
                     <Grid Grid.Column="1" MaxWidth="470" HorizontalAlignment="Center">
@@ -71,12 +59,12 @@
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource SamIconButton}"
-                                Command="{Binding RefreshCommand}"
+                                Command="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Action.Refresh}" AutomationProperties.AutomationId="RefreshButton"
                                 ToolTip="{DynamicResource Action.Refresh}">
                             <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
                         </Button>
                         <Button Style="{StaticResource SamIconButton}"
-                                Command="{Binding ToggleViewCommand}"
+                                Command="{Binding ToggleViewCommand}" AutomationProperties.Name="{DynamicResource View.Compact}" AutomationProperties.AutomationId="ViewToggleButton"
                                 ToolTip="{DynamicResource View.Compact}">
                             <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="14">
                                 <TextBlock.Style>
@@ -92,14 +80,14 @@
                             </TextBlock>
                         </Button>
                         <Button Style="{StaticResource SamIconButton}"
-                                Command="{Binding ToggleLanguageCommand}"
+                                Command="{Binding ToggleLanguageCommand}" AutomationProperties.Name="{DynamicResource Action.Language}"
                                 ToolTip="{DynamicResource Action.Language}">
                             <TextBlock Text="{Binding LanguageButtonText}"
                                        FontSize="10"
                                        FontWeight="SemiBold" />
                         </Button>
                         <Button Style="{StaticResource SamIconButton}"
-                                Command="{Binding OpenSettingsCommand}"
+                                Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="{DynamicResource Action.Settings}" AutomationProperties.AutomationId="SettingsButton"
                                 ToolTip="{DynamicResource Action.Settings}">
                             <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
                         </Button>
@@ -151,21 +139,21 @@
                             <StackPanel Margin="12,0,12,0">
                                 <Button Style="{StaticResource SamSecondaryButton}"
                                         Command="{Binding BulkUnlockCommand}"
-                                        IsEnabled="{Binding HasSelection}"
+                                        IsEnabled="{Binding ShowSelectionBar}"
                                         Margin="0,0,0,6"
                                         HorizontalContentAlignment="Left">
                                     <TextBlock Text="{DynamicResource Action.UnlockSelected}" FontSize="11" />
                                 </Button>
                                 <Button Style="{StaticResource SamSecondaryButton}"
                                         Command="{Binding BulkLockCommand}"
-                                        IsEnabled="{Binding HasSelection}"
+                                        IsEnabled="{Binding ShowSelectionBar}"
                                         Margin="0,0,0,6"
                                         HorizontalContentAlignment="Left">
                                     <TextBlock Text="{DynamicResource Action.LockAll}" FontSize="11" />
                                 </Button>
                                 <Button Style="{StaticResource SamDangerButton}"
                                         Command="{Binding BulkResetStatsCommand}"
-                                        IsEnabled="{Binding HasSelection}"
+                                        IsEnabled="{Binding ShowSelectionBar}"
                                         HorizontalContentAlignment="Left">
                                     <TextBlock Text="{DynamicResource Action.ResetStats}" FontSize="11" />
                                 </Button>
@@ -184,17 +172,10 @@
                                     <ColumnDefinition Width="30" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="26"
-                                        Height="26"
-                                        Background="{DynamicResource SamAccentSoft}"
-                                        CornerRadius="13">
-                                    <TextBlock Text="S"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontSize="11"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource SamAccentHover}" />
-                                </Border>
+                                <Image Source="/Assets/sam-logo.png"
+                                       Width="26"
+                                       Height="26"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
                                 <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding SteamUserName}"
                                                FontSize="11"
@@ -234,14 +215,36 @@
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource SamSecondaryButton}"
-                                    Command="{Binding SelectAllFilteredCommand}"
+                                    Command="{Binding LoadAllAchievementsCommand}" AutomationProperties.Name="{DynamicResource Action.LoadAllAchievements}" AutomationProperties.AutomationId="LoadAllButton"
+                                    IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
                                     Padding="10,6"
                                     Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="12"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource Action.LoadAllAchievements}" FontSize="10.5" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SamSecondaryButton}"
+                                    Command="{Binding ToggleSelectionModeCommand}" AutomationProperties.Name="{DynamicResource Action.SelectGames}" AutomationProperties.AutomationId="SelectGamesButton"
+                                    Padding="10,6"
+                                    Margin="0,0,6,0">
+                                <TextBlock Text="{Binding SelectionModeButtonText}" FontSize="10.5" />
+                            </Button>
+                            <Button Style="{StaticResource SamSecondaryButton}"
+                                    Command="{Binding SelectAllFilteredCommand}"
+                                    Padding="10,6"
+                                    Margin="0,0,6,0"
+                                    Visibility="{Binding IsSelectionMode, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="{DynamicResource Action.SelectAll}" FontSize="10.5" />
                             </Button>
                             <Button Style="{StaticResource SamSecondaryButton}"
                                     Command="{Binding ClearSelectionCommand}"
-                                    Padding="10,6">
+                                    Padding="10,6"
+                                    Visibility="{Binding IsSelectionMode, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="{DynamicResource Action.ClearSelection}" FontSize="10.5" />
                             </Button>
                         </StackPanel>
@@ -251,6 +254,7 @@
                         <ListBox x:Name="GameList"
                                  ItemsSource="{Binding GamesView}"
                                  SelectionMode="Multiple"
+                                 AutomationProperties.Name="Games"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  Padding="0"
@@ -260,6 +264,7 @@
                                  VirtualizingPanel.CacheLength="2"
                                  VirtualizingPanel.CacheLengthUnit="Page"
                                  ItemContainerStyle="{StaticResource SamGameListItem}"
+                                 behaviors:SmoothScroll.IsEnabled="True"
                                  PreviewMouseLeftButtonDown="OnGameListPreviewMouseLeftButtonDown">
                             <ListBox.Style>
                                 <Style TargetType="ListBox">
@@ -294,6 +299,7 @@
                                                 Width="196"
                                                 Height="308"
                                                 Margin="6"
+                                                AutomationProperties.Name="{Binding Name}"
                                                 Background="{DynamicResource SamSurface}"
                                                 BorderBrush="{DynamicResource SamBorder}"
                                                 BorderThickness="1"
@@ -308,34 +314,79 @@
 
                                                 <Grid Grid.Row="0">
                                                     <Border Background="{DynamicResource SamSurfaceAlt}" />
-                                                    <TextBlock Text="{Binding Initial}"
-                                                               HorizontalAlignment="Center"
-                                                               VerticalAlignment="Center"
-                                                               FontSize="44"
-                                                               FontWeight="Bold"
-                                                               Foreground="#2A3545" />
+                                                    <StackPanel HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                MaxWidth="164"
+                                                                Margin="12">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontFamily="Bahnschrift"
+                                                                   FontSize="16"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#8093AB"
+                                                                   TextAlignment="Center"
+                                                                   TextWrapping="Wrap"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   MaxHeight="80" />
+                                                        <TextBlock Text="{Binding AppIdText}"
+                                                                   Margin="0,6,0,0"
+                                                                   FontSize="9.5"
+                                                                   Foreground="#4D5D73"
+                                                                   TextAlignment="Center" />
+                                                    </StackPanel>
                                                     <Image Source="{Binding Cover}"
                                                            Stretch="UniformToFill"
                                                            RenderOptions.BitmapScalingMode="HighQuality" />
-                                                    <Border VerticalAlignment="Bottom" Height="96">
-                                                        <Border.Background>
-                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                                <GradientStop Color="#00101216" Offset="0" />
-                                                                <GradientStop Color="#F2101216" Offset="1" />
-                                                            </LinearGradientBrush>
-                                                        </Border.Background>
-                                                    </Border>
 
-                                                    <Border VerticalAlignment="Top"
-                                                            HorizontalAlignment="Left"
+                                                    <Border x:Name="TitlePlaque"
+                                                            VerticalAlignment="Bottom"
                                                             Margin="8"
-                                                            Background="#CC0E1013"
-                                                            CornerRadius="3"
-                                                            Padding="5,3">
-                                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                                  IsHitTestVisible="False"
-                                                                  Focusable="False"
-                                                                  VerticalAlignment="Center" />
+                                                            Padding="8,6"
+                                                            Background="#EA101216"
+                                                            BorderBrush="#28FFFFFF"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Cover}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                            </Grid.RowDefinitions>
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       Foreground="#F4F7FB"
+                                                                       FontSize="11.5"
+                                                                       FontWeight="SemiBold"
+                                                                       TextWrapping="Wrap"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       MaxHeight="30" />
+                                                            <StackPanel Grid.Row="1"
+                                                                        Orientation="Horizontal"
+                                                                        Margin="0,4,0,0">
+                                                                <TextBlock Text="&#x1F3C6;"
+                                                                           FontFamily="Segoe UI Emoji" Foreground="{DynamicResource SamAccentHover}"
+                                                                           FontSize="11"
+                                                                           Margin="0,0,4,0" />
+                                                                <TextBlock Text="{Binding ProgressText}"
+                                                                           FontSize="11"
+                                                                           Foreground="{DynamicResource SamAccentHover}"
+                                                                           FontWeight="SemiBold" />
+                                                            </StackPanel>
+                                                            <ProgressBar Grid.Row="2"
+                                                                         Style="{StaticResource SamTinyProgress}"
+                                                                         Minimum="0"
+                                                                         Maximum="100"
+                                                                         Value="{Binding ProgressValue, Mode=OneWay}"
+                                                                         Height="3"
+                                                                         Margin="0,5,0,0" />
+                                                        </Grid>
                                                     </Border>
 
                                                     <Border VerticalAlignment="Top"
@@ -343,47 +394,21 @@
                                                             Margin="8"
                                                             Style="{StaticResource SamChip}"
                                                             Background="#DD0E1013"
-                                                            Visibility="{Binding HasCardDrops, Converter={StaticResource BoolToVisibility}}">
+                                                            Visibility="{Binding HasTradingCards, Converter={StaticResource BoolToVisibility}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="в–Ј"
+                                                            <TextBlock Text="&#x25A3;"
                                                                        FontSize="9"
                                                                        Foreground="{DynamicResource SamCards}"
                                                                        Margin="0,0,4,0" />
-                                                            <TextBlock Text="{Binding CardDropsText}"
+                                                            <TextBlock Text="{Binding CardsBadgeText}"
                                                                        FontSize="9.5"
                                                                        Foreground="{DynamicResource SamCards}" />
                                                         </StackPanel>
                                                     </Border>
-
-                                                    <TextBlock Text="{Binding Name}"
-                                                               VerticalAlignment="Bottom"
-                                                               Margin="10,0,10,28"
-                                                               FontSize="12.5"
-                                                               FontWeight="SemiBold"
-                                                               TextWrapping="Wrap"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               MaxHeight="34" />
-                                                    <Border VerticalAlignment="Bottom"
-                                                            HorizontalAlignment="Right"
-                                                            Margin="10,0,10,7"
-                                                            Style="{StaticResource SamChip}"
-                                                            Background="#CC0E1013">
-                                                        <TextBlock Text="{Binding ProgressText}"
-                                                                   FontSize="10.5"
-                                                                   Foreground="{DynamicResource SamText}" />
-                                                    </Border>
                                                 </Grid>
 
                                                 <Grid Grid.Row="1" Margin="10,7,10,8">
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="*" />
-                                                    </Grid.RowDefinitions>
-                                                    <ProgressBar Style="{StaticResource SamTinyProgress}"
-                                                                 Minimum="0"
-                                                                 Maximum="100"
-                                                                 Value="{Binding ProgressValue, Mode=OneWay}" />
-                                                    <Grid Grid.Row="1" Margin="0,5,0,0">
+                                                    <Grid>
                                                         <TextBlock Text="{Binding PlaytimeText}"
                                                                    FontSize="10"
                                                                    Foreground="{DynamicResource SamTextMuted}" />
@@ -402,19 +427,14 @@
                                               Margin="6,2"
                                               Visibility="Collapsed">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="30" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="140" />
-                                                <ColumnDefinition Width="66" />
+                                                <ColumnDefinition Width="88" />
                                                 <ColumnDefinition Width="70" />
                                                 <ColumnDefinition Width="92" />
                                                 <ColumnDefinition Width="42" />
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                      IsHitTestVisible="False"
-                                                      Focusable="False"
-                                                      VerticalAlignment="Center" />
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Name}"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
@@ -423,35 +443,41 @@
                                                            FontSize="9.5"
                                                            Foreground="{DynamicResource SamTextMuted}" />
                                             </StackPanel>
-                                            <ProgressBar Grid.Column="2"
+                                            <ProgressBar Grid.Column="1"
                                                          Style="{StaticResource SamTinyProgress}"
                                                          Minimum="0"
                                                          Maximum="100"
                                                          Value="{Binding ProgressValue, Mode=OneWay}"
                                                          VerticalAlignment="Center"
                                                          Margin="10,0" />
+                                            <StackPanel Grid.Column="2"
+                                                        Orientation="Horizontal"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="&#x1F3C6;"
+                                                           FontFamily="Segoe UI Emoji" Foreground="{DynamicResource SamAccentHover}"
+                                                           FontSize="10"
+                                                           Margin="0,0,4,0" />
+                                                <TextBlock Text="{Binding ProgressText}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource SamTextSecondary}" />
+                                            </StackPanel>
                                             <TextBlock Grid.Column="3"
-                                                       Text="{Binding ProgressText}"
-                                                       FontSize="11"
-                                                       Foreground="{DynamicResource SamTextSecondary}"
-                                                       VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="4"
                                                        Text="{Binding PlaytimeText}"
                                                        FontSize="10.5"
                                                        Foreground="{DynamicResource SamTextMuted}"
                                                        VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="5"
+                                            <TextBlock Grid.Column="4"
                                                        Text="{Binding LastPlayedText}"
                                                        FontSize="10.5"
                                                        Foreground="{DynamicResource SamTextMuted}"
                                                        VerticalAlignment="Center" />
-                                            <Border Grid.Column="6"
+                                            <Border Grid.Column="5"
                                                     Style="{StaticResource SamChip}"
                                                     Background="{DynamicResource SamSurfaceAlt}"
                                                     HorizontalAlignment="Right"
                                                     VerticalAlignment="Center"
-                                                    Visibility="{Binding HasCardDrops, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="{Binding CardDropsText}"
+                                                    Visibility="{Binding HasTradingCards, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{Binding CardsBadgeText}"
                                                            FontSize="9.5"
                                                            Foreground="{DynamicResource SamCards}" />
                                             </Border>
@@ -472,7 +498,7 @@
                                 IsHitTestVisible="False"
                                 Visibility="{Binding GamesView.IsEmpty, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
-                                <TextBlock Text="в€…"
+                                <TextBlock Text="&#x2205;"
                                            HorizontalAlignment="Center"
                                            FontSize="34"
                                            Foreground="{DynamicResource SamTextMuted}" />
@@ -485,6 +511,40 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
+
+                        <Border VerticalAlignment="Top"
+                                Margin="10"
+                                Padding="12,10"
+                                Panel.ZIndex="5"
+                                Background="#F01B2330"
+                                BorderBrush="{DynamicResource SamAccent}"
+                                BorderThickness="1"
+                                CornerRadius="5"
+                                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Scan.Loading}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding ScanStatus}"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource SamTextSecondary}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                                <ProgressBar Grid.Column="1"
+                                             Width="190"
+                                             Height="5"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Value="{Binding ScanProgress, Mode=OneWay}"
+                                             VerticalAlignment="Center"
+                                             Margin="16,0,0,0" />
+                            </Grid>
+                        </Border>
                     </Grid>
 
                     <!-- Selection action bar -->
@@ -495,7 +555,7 @@
                             BorderBrush="{DynamicResource SamAccent}"
                             BorderThickness="1"
                             CornerRadius="5"
-                            Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+                            Visibility="{Binding ShowSelectionBar, Converter={StaticResource BoolToVisibility}}">
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding SelectedCountText}"
@@ -539,6 +599,20 @@
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ScanStatus}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource SamAccentHover}"
+                                   Margin="0,0,8,0"
+                                   VerticalAlignment="Center"
+                                   Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                        <ProgressBar Width="120"
+                                     Height="4"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="{Binding ScanProgress, Mode=OneWay}"
+                                     Margin="0,0,12,0"
+                                     VerticalAlignment="Center"
+                                     Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{Binding StatusText}"
                                    FontSize="10.5"
                                    Foreground="{DynamicResource SamTextMuted}"
@@ -555,4 +629,3 @@
         </Grid>
     </Grid>
 </Window>
-
