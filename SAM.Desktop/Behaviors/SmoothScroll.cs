@@ -64,7 +64,7 @@ public static class SmoothScroll
             return;
         }
 
-        double step = 110.0;
+        double step = 165.0;
         double target = Math.Clamp(
             viewer.VerticalOffset - (e.Delta / 120.0) * step,
             0,
@@ -85,7 +85,7 @@ public static class SmoothScroll
         state.Timer.Tick += (_, _) =>
         {
             double elapsed = (DateTime.UtcNow - state.Started).TotalMilliseconds;
-            double progress = Math.Clamp(elapsed / 120.0, 0, 1);
+            double progress = Math.Clamp(elapsed / 180.0, 0, 1);
             double eased = 1 - Math.Pow(1 - progress, 3);
             double offset = state.From + (state.To - state.From) * eased;
             state.Viewer.ScrollToVerticalOffset(offset);
