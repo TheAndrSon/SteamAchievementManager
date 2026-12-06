@@ -31,9 +31,11 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
   completion progress and selection.
 - **Lazy details**: opening a game no longer requests stats. The game window
   shows a “Load achievements” action; data is fetched only when asked.
-- **Mass selection**: filter, select all filtered games, deselect individual
-  games, then run bulk unlock / lock / reset with per-game progress and a safe
-  dry-run mode.
+- **Mass selection**: click “Select games”, drag across cards or compact rows to
+  paint the selection, select all filtered games, open selected game windows, or
+  run bulk unlock / lock / reset with per-game progress and a safe dry-run mode.
+- **Full achievement cache**: “Load achievements” fills in-memory details for
+  every game, with a centred blurred progress dialog, real counters and cancel.
 - **Card-aware filters**: games with trading cards are detected from the public
   badge pages. Exact “card drops remaining” needs an owner session and is the
   next card milestone.
@@ -41,7 +43,7 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
   let the app refresh progress in the background. Existing data is updated, not
   cleared.
 - **Granular actions**: select individual achievements in a game and unlock or
-  reset only those; batch actions still work across selected games.
+  reset only those; “Unlock missing” only touches unearned achievements.
 - **RU/EN** interface with runtime switching.
 - **Styled dialogs, custom scrollbars and smooth wheel scrolling** built for the
   graphite theme.
@@ -60,6 +62,7 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
 | Local achievement write through `steamclient.dll` (worker) | Done |
 | Bulk unlock / lock / reset with progress and dry-run | Done |
 | Per-achievement selection and actions | Done |
+| Full library achievement preload with cancel | Done |
 | Progress cache prompt, interval and background refresh | Done |
 | Games with trading cards filter | Done (public data) |
 | Exact card drops remaining + badge crafting | Needs Steam Community sign-in |

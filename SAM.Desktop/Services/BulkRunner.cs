@@ -78,6 +78,7 @@ public sealed class BulkRunner
                 {
                     BulkAction.LockAll => "lock",
                     BulkAction.ResetStats => "reset",
+                    BulkAction.UnlockMissing => "unlock-missing",
                     _ => "unlock",
                 },
             };

@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using SAM.Core.Models;
 using SAM.Core.Steam;
 using SAM.Core.Storage;
@@ -15,6 +17,8 @@ public partial class SettingsWindow : Window
     private readonly LocalSteam _local;
 
     public bool RefreshAfterClose { get; private set; }
+
+    private bool _updatingInterval;
 
     public SettingsWindow(
         AppStorage storage,
@@ -32,12 +36,57 @@ public partial class SettingsWindow : Window
         ApiKeyBox.Password = storage.GetApiKey(settings) ?? "";
         SelectByTag(LanguageCombo, settings.Language);
         SelectByTag(PatternCombo, settings.Pattern);
-        CacheIntervalBox.Text = settings.CacheRefreshInterval;
+        _updatingInterval = true;
+        CacheIntervalBox.Text = string.IsNullOrWhiteSpace(settings.CacheRefreshInterval) ||
+                                settings.CacheRefreshInterval == "00:00"
+            ? "00:30"
+            : settings.CacheRefreshInterval;
+        _updatingInterval = false;
         AutoRefreshCheck.IsChecked = settings.AutoRefreshCache;
     }
 
-    private static void SelectByTag(ComboBox combo, string tag)
+    private void OnIntervalPreviewTextInput(object sender, TextCompositionEventArgs e)
     {
+        e.Handled = e.Text.Any(c => !char.IsDigit(c));
+    }
+
+    private void OnIntervalTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_updatingInterval || sender is not TextBox box)
+        {
+            return;
+        }
+
+        string digits = new string(box.Text.Where(char.IsDigit).ToArray());
+        if (digits.Length > 4)
+        {
+            digits = digits[..4];
+        }
+
+        string formatted = digits.Length <= 2
+            ? digits
+            : digits[..2] + ":" + digits[2..];
+        if (formatted == box.Text)
+        {
+            return;
+        }
+
+        _updatingInterval = true;
+        box.Text = formatted;
+        box.CaretIndex = formatted.Length;
+        _updatingInterval = false;
+    }
+
+    private void OnIntervalLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox box &&
+            !Regex.IsMatch(box.Text, @"^\d{2}:\d{2}$"))
+        {
+            box.Text = _settings.CacheRefreshInterval;
+        }
+    }
+
+    private static void SelectByTag(ComboBox combo, string tag)    {
         foreach (object item in combo.Items)
         {
             if (item is ComboBoxItem { Tag: string value } && value == tag)

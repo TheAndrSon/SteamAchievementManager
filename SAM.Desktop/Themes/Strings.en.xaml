@@ -11,6 +11,7 @@
     <sys:String x:Key="Nav.Completed">100% complete</sys:String>
     <sys:String x:Key="Nav.Cards">Has trading cards</sys:String>
     <sys:String x:Key="Nav.Installed">Installed</sys:String>
+    <sys:String x:Key="Filter.HideEmpty">Hide games without achievements or cards</sys:String>
     <sys:String x:Key="Nav.Tools">TOOLS</sys:String>
     <sys:String x:Key="Nav.Bulk">Bulk actions</sys:String>
 
@@ -30,6 +31,7 @@
     <sys:String x:Key="Action.Done">Done</sys:String>
     <sys:String x:Key="Action.LoadAllAchievements">Load achievements</sys:String>
     <sys:String x:Key="Action.UnlockSelected">Unlock achievements</sys:String>
+    <sys:String x:Key="Action.UnlockMissing">Unlock missing</sys:String>
     <sys:String x:Key="Action.ResetStats">Reset statistics</sys:String>
     <sys:String x:Key="Action.LoadAchievements">Load achievements</sys:String>
     <sys:String x:Key="Action.UnlockAll">Unlock all</sys:String>
@@ -61,6 +63,9 @@
     <sys:String x:Key="Scan.ConfirmBody">Load progress for {0} games? Existing data is kept and updated.</sys:String>
     <sys:String x:Key="Scan.Now">Update now</sys:String>
     <sys:String x:Key="Scan.Later">Later</sys:String>
+    <sys:String x:Key="Scan.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Scan.CancelHint">You can stop at any time; already loaded data is kept.</sys:String>
+    <sys:String x:Key="Scan.Cancelled">Loading cancelled</sys:String>
 
     <sys:String x:Key="Game.CardsShort">cards</sys:String>
     <sys:String x:Key="Game.Achievements">Achievements</sys:String>
@@ -87,6 +92,7 @@
     <sys:String x:Key="Game.UnlockSelected">Unlock selected</sys:String>
     <sys:String x:Key="Game.LockSelected">Reset selected</sys:String>
     <sys:String x:Key="Game.ConfirmUnlockSelected">Unlock {0} selected achievements? Changes are sent to Steam immediately.</sys:String>
+    <sys:String x:Key="Game.ConfirmUnlockMissing">Unlock every missing achievement in this game? Already unlocked ones are not touched.</sys:String>
     <sys:String x:Key="Game.ConfirmLockSelected">Reset {0} selected achievements? Changes are sent to Steam immediately.</sys:String>
 
     <sys:String x:Key="Settings.Title">Settings</sys:String>
@@ -123,6 +129,7 @@
     <sys:String x:Key="Bulk.Close">Close</sys:String>
     <sys:String x:Key="Bulk.DryRun">Dry run (change nothing)</sys:String>
     <sys:String x:Key="Bulk.Start">Start</sys:String>
+    <sys:String x:Key="Bulk.OpenMany">{0} games selected. Open that many windows? This can use a lot of memory and time.</sys:String>
 
     <sys:String x:Key="Empty.NoGames">No games found. Make sure Steam is installed and running.</sys:String>
     <sys:String x:Key="Empty.NoMatches">No games match the current filter.</sys:String>

@@ -19,7 +19,20 @@
     <Grid>
         <Rectangle Fill="{DynamicResource AppPatternBrush}" IsHitTestVisible="False" />
 
-        <Grid>
+        <Grid x:Name="MainGrid">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsScanning}" Value="True">
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <BlurEffect Radius="9" KernelType="Gaussian" />
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <Grid.RowDefinitions>
                 <RowDefinition Height="64" />
                 <RowDefinition Height="*" />
@@ -44,10 +57,15 @@
                                Height="34"
                                Margin="0,0,11,0"
                                RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="{DynamicResource App.Title}"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource App.Title}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="The_Andr_S version // beta"
+                                       FontSize="9.5"
+                                       Foreground="{DynamicResource SamTextMuted}"
+                                       Margin="0,1,0,0" />
+                        </StackPanel>
                     </StackPanel>
 
                     <Grid Grid.Column="1" MaxWidth="470" HorizontalAlignment="Center">
@@ -134,6 +152,12 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
 
+                            <CheckBox Content="{DynamicResource Filter.HideEmpty}"
+                                      IsChecked="{Binding HideEmptyGames, Mode=TwoWay}"
+                                      Foreground="{DynamicResource SamText}"
+                                      FontSize="10.5"
+                                      Margin="14,10,14,2" />
+
                             <TextBlock Text="{DynamicResource Nav.Tools}"
                                        Style="{StaticResource SamSectionLabel}" />
                             <StackPanel Margin="12,0,12,0">
@@ -143,6 +167,12 @@
                                         Margin="0,0,0,6"
                                         HorizontalContentAlignment="Left">
                                     <TextBlock Text="{DynamicResource Action.UnlockSelected}" FontSize="11" />
+                                </Button>
+                                <Button Style="{StaticResource SamSecondaryButton}"
+                                        Command="{Binding BulkUnlockMissingCommand}"
+                                        Margin="0,0,0,6"
+                                        HorizontalContentAlignment="Left">
+                                    <TextBlock Text="{DynamicResource Action.UnlockMissing}" FontSize="11" />
                                 </Button>
                                 <Button Style="{StaticResource SamSecondaryButton}"
                                         Command="{Binding BulkLockCommand}"
@@ -235,14 +265,14 @@
                                 <TextBlock Text="{Binding SelectionModeButtonText}" FontSize="10.5" />
                             </Button>
                             <Button Style="{StaticResource SamSecondaryButton}"
-                                    Command="{Binding SelectAllFilteredCommand}"
+                                    Command="{Binding SelectAllFilteredCommand}" AutomationProperties.AutomationId="SelectAllButton"
                                     Padding="10,6"
                                     Margin="0,0,6,0"
                                     Visibility="{Binding IsSelectionMode, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="{DynamicResource Action.SelectAll}" FontSize="10.5" />
                             </Button>
                             <Button Style="{StaticResource SamSecondaryButton}"
-                                    Command="{Binding ClearSelectionCommand}"
+                                    Command="{Binding ClearSelectionCommand}" AutomationProperties.AutomationId="ClearSelectionButton"
                                     Padding="10,6"
                                     Visibility="{Binding IsSelectionMode, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="{DynamicResource Action.ClearSelection}" FontSize="10.5" />
@@ -261,11 +291,15 @@
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  VirtualizingPanel.IsVirtualizing="True"
                                  VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel"
                                  VirtualizingPanel.CacheLength="2"
                                  VirtualizingPanel.CacheLengthUnit="Page"
                                  ItemContainerStyle="{StaticResource SamGameListItem}"
                                  behaviors:SmoothScroll.IsEnabled="True"
-                                 PreviewMouseLeftButtonDown="OnGameListPreviewMouseLeftButtonDown">
+                                 PreviewMouseLeftButtonDown="OnGameListPreviewMouseLeftButtonDown"
+                                 PreviewMouseMove="OnGameListPreviewMouseMove"
+                                 PreviewMouseLeftButtonUp="OnGameListPreviewMouseLeftButtonUp"
+                                 LostMouseCapture="OnGameListLostMouseCapture">
                             <ListBox.Style>
                                 <Style TargetType="ListBox">
                                     <Setter Property="ItemsPanel">
@@ -339,12 +373,11 @@
 
                                                     <Border x:Name="TitlePlaque"
                                                             VerticalAlignment="Bottom"
-                                                            Margin="8"
-                                                            Padding="8,6"
+                                                            Margin="0"
+                                                            Padding="10,7,10,7"
                                                             Background="#EA101216"
-                                                            BorderBrush="#28FFFFFF"
-                                                            BorderThickness="1"
-                                                            CornerRadius="4">
+                                                            BorderThickness="0"
+                                                            CornerRadius="0">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Style.Triggers>
@@ -410,12 +443,12 @@
                                                 <Grid Grid.Row="1" Margin="10,7,10,8">
                                                     <Grid>
                                                         <TextBlock Text="{Binding PlaytimeText}"
-                                                                   FontSize="10"
-                                                                   Foreground="{DynamicResource SamTextMuted}" />
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource SamTextSecondary}" />
                                                         <TextBlock Text="{Binding LastPlayedText}"
                                                                    HorizontalAlignment="Right"
-                                                                   FontSize="10"
-                                                                   Foreground="{DynamicResource SamTextMuted}" />
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource SamTextSecondary}" />
                                                     </Grid>
                                                 </Grid>
                                             </Grid>
@@ -512,39 +545,6 @@
                             </StackPanel>
                         </Border>
 
-                        <Border VerticalAlignment="Top"
-                                Margin="10"
-                                Padding="12,10"
-                                Panel.ZIndex="5"
-                                Background="#F01B2330"
-                                BorderBrush="{DynamicResource SamAccent}"
-                                BorderThickness="1"
-                                CornerRadius="5"
-                                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{DynamicResource Scan.Loading}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding ScanStatus}"
-                                               FontSize="10"
-                                               Foreground="{DynamicResource SamTextSecondary}"
-                                               Margin="0,3,0,0" />
-                                </StackPanel>
-                                <ProgressBar Grid.Column="1"
-                                             Width="190"
-                                             Height="5"
-                                             Minimum="0"
-                                             Maximum="100"
-                                             Value="{Binding ScanProgress, Mode=OneWay}"
-                                             VerticalAlignment="Center"
-                                             Margin="16,0,0,0" />
-                            </Grid>
-                        </Border>
                     </Grid>
 
                     <!-- Selection action bar -->
@@ -568,6 +568,12 @@
                                            Margin="8,1,0,0" />
                             </StackPanel>
                             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <Button Style="{StaticResource SamSecondaryButton}"
+                                        Command="{Binding OpenSelectedCommand}" AutomationProperties.AutomationId="OpenSelectedButton"
+                                        Padding="10,6"
+                                        Margin="0,0,6,0">
+                                    <TextBlock Text="{DynamicResource Action.Open}" FontSize="10.5" />
+                                </Button>
                                 <Button Style="{StaticResource SamPrimaryButton}"
                                         Command="{Binding BulkUnlockCommand}"
                                         Padding="12,6"
@@ -575,7 +581,7 @@
                                     <TextBlock Text="{DynamicResource Action.UnlockSelected}" FontSize="10.5" />
                                 </Button>
                                 <Button Style="{StaticResource SamSecondaryButton}"
-                                        Command="{Binding ClearSelectionCommand}"
+                                        Command="{Binding ClearSelectionCommand}" AutomationProperties.AutomationId="ClearSelectionButton"
                                         Padding="10,6">
                                     <TextBlock Text="{DynamicResource Action.ClearSelection}" FontSize="10.5" />
                                 </Button>
@@ -627,5 +633,63 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <Grid Panel.ZIndex="100"
+              Background="#B3000000"
+              Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
+            <Border Width="520"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource SamSurface}"
+                    BorderBrush="{DynamicResource SamAccent}"
+                    BorderThickness="1"
+                    CornerRadius="6">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Scan.Loading}"
+                                       FontSize="17"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="{DynamicResource Scan.CancelHint}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource SamTextSecondary}"
+                                       Margin="0,5,30,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Style="{StaticResource SamIconButton}"
+                                Command="{Binding CancelScanCommand}" AutomationProperties.AutomationId="CancelScanXButton" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                ToolTip="{DynamicResource Scan.Cancel}">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <ProgressBar Height="6"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding ScanProgress, Mode=OneWay}"
+                                 Margin="0,20,0,0" />
+
+                    <Grid Margin="0,8,0,0">
+                        <TextBlock Text="{Binding ScanStatus}"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource SamTextSecondary}" />
+                        <TextBlock Text="{Binding ScanPercentText}"
+                                   HorizontalAlignment="Right"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SamAccentHover}" />
+                    </Grid>
+
+                    <Button Style="{StaticResource SamSecondaryButton}"
+                            Command="{Binding CancelScanCommand}" AutomationProperties.AutomationId="CancelScanButton" HorizontalAlignment="Right" Margin="0,18,0,0"
+                            Padding="14,7">
+                        <TextBlock Text="{DynamicResource Scan.Cancel}" FontSize="10.5" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
+
+

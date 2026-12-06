@@ -36,11 +36,31 @@ public partial class GameItemViewModel : ObservableObject
         Game.AchievementUnlocked = updated.AchievementUnlocked;
         Game.ProgressKnown = updated.ProgressKnown;
         Game.ProgressFetchedAt = updated.ProgressFetchedAt;
-        Game.CardDropsRemaining = updated.CardDropsRemaining;
-        Game.HasTradingCards = updated.HasTradingCards;
-        Game.BadgeLevel = updated.BadgeLevel;
-        Game.CardsOwned = updated.CardsOwned;
-        Game.CardsInSet = updated.CardsInSet;
+        if (updated.HasTradingCards)
+        {
+            Game.HasTradingCards = true;
+        }
+
+        if (updated.CardDropsRemaining is not null)
+        {
+            Game.CardDropsRemaining = updated.CardDropsRemaining;
+        }
+
+        if (updated.BadgeLevel > 0)
+        {
+            Game.BadgeLevel = updated.BadgeLevel;
+        }
+
+        if (updated.CardsOwned is not null)
+        {
+            Game.CardsOwned = updated.CardsOwned;
+        }
+
+        if (updated.CardsInSet is not null)
+        {
+            Game.CardsInSet = updated.CardsInSet;
+        }
+
         OnPropertyChanged(string.Empty);
     }
 

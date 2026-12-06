@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool AutoRefreshCache { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
     public bool AutoScanProgress { get; set; } = true;
+    public bool HideEmptyGames { get; set; }
     public ulong LastSteamId { get; set; }
 }
 
@@ -70,7 +71,14 @@ public sealed class AppStorage
             }
 
             string json = File.ReadAllText(SettingsPath);
-            return JsonSerializer.Deserialize<AppSettings>(json, _json) ?? new AppSettings();
+            AppSettings settings = JsonSerializer.Deserialize<AppSettings>(json, _json) ?? new AppSettings();
+            if (string.IsNullOrWhiteSpace(settings.CacheRefreshInterval) ||
+                settings.CacheRefreshInterval == "00:00")
+            {
+                settings.CacheRefreshInterval = "00:30";
+            }
+
+            return settings;
         }
         catch
         {

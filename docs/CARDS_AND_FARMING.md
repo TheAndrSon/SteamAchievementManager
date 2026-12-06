@@ -83,9 +83,9 @@ made instant and Steam only counts one "played" game at a time.
 ### Important implementation note
 
 A direct connection to `steamclient.dll` (the way SAM reads/writes stats) does
-**not** mark an app as playing. That was verified with `GetPlayerSummaries`:
-`gameid` stayed empty while a SAM client was connected to a game. Hours/card
-farming therefore needs either:
+**not** mark an app as playing. It can update the local “last played” metadata,
+but `GetPlayerSummaries` still reports an empty `gameid` and Steam does not add
+playtime. Hours/card farming therefore needs either:
 
 - a separate `steam_api.dll` idler process (one app at a time), or
 - SteamKit2 login with `ClientGamesPlayed` (can set multiple apps, but needs

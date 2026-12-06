@@ -131,6 +131,12 @@
                             <TextBlock Text="{DynamicResource Game.UnlockSelected}" FontSize="11" />
                         </Button>
                         <Button Style="{StaticResource SamSecondaryButton}"
+                                Command="{Binding UnlockMissingCommand}"
+                                IsEnabled="{Binding IsLoaded}"
+                                Margin="0,0,0,6">
+                            <TextBlock Text="{DynamicResource Action.UnlockMissing}" FontSize="11" />
+                        </Button>
+                        <Button Style="{StaticResource SamSecondaryButton}"
                                 Command="{Binding LockSelectedCommand}"
                                 IsEnabled="{Binding HasSelectedAchievements}">
                             <TextBlock Text="{DynamicResource Game.LockSelected}" FontSize="11" />

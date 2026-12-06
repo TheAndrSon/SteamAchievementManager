@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using SAM.Core.Models;
 using SAM.Core.Storage;
 
@@ -227,6 +228,54 @@ public sealed class GameLibraryService
         }
 
         return new GameAchievements(appId, definitions, states);
+    }
+
+    public async Task<IReadOnlyList<GameAchievements>> GetAllAchievementsAsync(
+        string? apiKey,
+        ulong steamId,
+        IReadOnlyList<uint> appIds,
+        IProgress<(int Done, int Total)>? progress,
+        CancellationToken cancellationToken = default)
+    {
+        var results = new ConcurrentBag<GameAchievements>();
+        int done = 0;
+        await Parallel.ForEachAsync(
+                appIds,
+                new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = 4,
+                    CancellationToken = cancellationToken,
+                },
+                async (appId, token) =>
+                {
+                    try
+                    {
+                        GameAchievements? data = await GetAchievementsAsync(
+                                apiKey,
+                                steamId,
+                                appId,
+                                token)
+                            .ConfigureAwait(false);
+                        if (data is not null)
+                        {
+                            results.Add(data);
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch
+                    {
+                        // keep scanning other games
+                    }
+
+                    int current = Interlocked.Increment(ref done);
+                    progress?.Report((current, appIds.Count));
+                })
+            .ConfigureAwait(false);
+
+        return results.ToList();
     }
 
     public async Task<IReadOnlyList<AchievementDefinition>> GetDefinitionsAsync(

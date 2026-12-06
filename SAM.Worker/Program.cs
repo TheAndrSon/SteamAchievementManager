@@ -179,13 +179,27 @@ internal static class Program
         }
         else
         {
-            bool unlock = options.Action == "unlock";
+            bool onlyMissing = options.Action == "unlock-missing";
+            bool unlock = options.Action is "unlock" or "unlock-missing";
             foreach (AchievementDefinition definition in definitions)
             {
                 if (definition.IsProtected)
                 {
                     skipped++;
                     continue;
+                }
+
+                if (onlyMissing)
+                {
+                    if (!client.SteamUserStats.GetAchievement(definition.Id, out bool achieved))
+                    {
+                        continue;
+                    }
+
+                    if (achieved)
+                    {
+                        continue;
+                    }
                 }
 
                 if (client.SteamUserStats.SetAchievement(definition.Id, unlock))
@@ -299,9 +313,9 @@ internal static class Program
                 throw new ArgumentException("--steamid is required.");
             }
 
-            if (action is not ("unlock" or "lock" or "reset" or "read"))
+            if (action is not ("unlock" or "lock" or "reset" or "read" or "unlock-missing"))
             {
-                throw new ArgumentException("--action must be unlock, lock, reset or read.");
+                throw new ArgumentException("--action must be unlock, lock, reset, read or unlock-missing.");
             }
 
             return new WorkerArguments

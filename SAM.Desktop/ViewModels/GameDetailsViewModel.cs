@@ -227,6 +227,44 @@ public partial class GameDetailsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task UnlockMissingAsync()
+    {
+        if (Achievements.Count == 0)
+        {
+            return;
+        }
+
+        if (!Dialogs.Confirm(
+                App.GetString("Action.UnlockMissing"),
+                App.GetString("Game.ConfirmUnlockMissing")))
+        {
+            return;
+        }
+
+        StatusText = App.GetString("Game.Working");
+        try
+        {
+            BulkGameResult result = await _writer.RunGameAsync(
+                Game,
+                BulkAction.UnlockMissing,
+                _apiKey,
+                _steamId,
+                false,
+                CancellationToken.None).ConfigureAwait(true);
+            StatusText = result.Message;
+            if (result.State == BulkItemState.Success)
+            {
+                _cache.Invalidate(Game.AppId);
+                await LoadAchievementsAsync().ConfigureAwait(true);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            StatusText = ex.Message;
+        }
+    }
+
+    [RelayCommand]
     private async Task LockSelectedAsync()
     {
         await RunSelectedActionAsync(BulkAction.LockAll).ConfigureAwait(true);

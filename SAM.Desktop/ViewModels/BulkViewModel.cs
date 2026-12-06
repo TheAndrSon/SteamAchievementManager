@@ -27,6 +27,7 @@ public partial class BulkViewModel : ObservableObject
         {
             BulkAction.LockAll => App.GetString("Action.LockAll"),
             BulkAction.ResetStats => App.GetString("Action.ResetStats"),
+            BulkAction.UnlockMissing => App.GetString("Action.UnlockMissing"),
             _ => App.GetString("Action.UnlockSelected"),
         };
 

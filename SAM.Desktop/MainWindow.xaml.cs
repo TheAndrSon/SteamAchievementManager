@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using SAM.Core.Steam;
 using SAM.Core.Storage;
 using SAM.Desktop.ViewModels;
@@ -19,6 +21,8 @@ public partial class MainWindow : Window
     private readonly Services.BulkRunner _bulkRunner;
     private readonly Services.AchievementReader _achievementReader;
     private readonly Services.AchievementCache _achievementCache;
+    private bool _dragSelecting;
+    private bool _dragSelectValue;
 
     public MainWindow(
         MainViewModel viewModel,
@@ -49,6 +53,7 @@ public partial class MainWindow : Window
         viewModel.SettingsRequested += OnSettingsRequested;
         viewModel.WarningRequested += OnWarningRequested;
         viewModel.BulkRequested += OnBulkRequested;
+        viewModel.OpenSelectedRequested += OnOpenSelectedRequested;
         Loaded += OnLoaded;
     }
 
@@ -58,6 +63,11 @@ public partial class MainWindow : Window
         {
             await _viewModel.InitializeAsync();
             await _viewModel.PromptStartupCacheAsync();
+            if (Environment.GetCommandLineArgs().Contains("--dump-scroll"))
+            {
+                await Task.Delay(1500);
+                DumpScroll();
+            }
         }
         catch (Exception ex)
         {
@@ -108,12 +118,12 @@ public partial class MainWindow : Window
 
     private void OnBulkRequested(
         object? sender,
-        (BulkAction Action, IReadOnlyList<GameItemViewModel> Games) request)
-    {
+        (BulkAction Action, IReadOnlyList<GameItemViewModel> Games) request)    {
         string action = request.Action switch
         {
             BulkAction.LockAll => App.GetString("Action.LockAll"),
             BulkAction.ResetStats => App.GetString("Action.ResetStats"),
+            BulkAction.UnlockMissing => App.GetString("Action.UnlockMissing"),
             _ => App.GetString("Action.UnlockSelected"),
         };
 
@@ -143,6 +153,26 @@ public partial class MainWindow : Window
         window.Show();
     }
 
+    private void OnOpenSelectedRequested(object? sender, IReadOnlyList<GameItemViewModel> games)
+    {
+        if (games.Count > 50)
+        {
+            if (!Services.Dialogs.Confirm(
+                    App.GetString("Action.Open"),
+                    App.Format("Bulk.OpenMany", games.Count),
+                    App.GetString("Common.Yes"),
+                    App.GetString("Common.No")))
+            {
+                return;
+            }
+        }
+
+        foreach (GameItemViewModel game in games)
+        {
+            _viewModel.OpenGame(game);
+        }
+    }
+
     private void OnGameListPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (FindAncestor<ListBoxItem>((DependencyObject)e.OriginalSource)?.DataContext
@@ -161,7 +191,48 @@ public partial class MainWindow : Window
         if (!_viewModel.IsSelectionMode)
         {
             e.Handled = true;
+            return;
         }
+
+        _dragSelecting = true;
+        _dragSelectValue = !game.IsSelected;
+        game.IsSelected = _dragSelectValue;
+        GameList.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnGameListPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_dragSelecting || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var hit = GameList.InputHitTest(e.GetPosition(GameList)) as DependencyObject;
+        if (FindAncestor<ListBoxItem>(hit)?.DataContext is GameItemViewModel game &&
+            game.IsSelected != _dragSelectValue)
+        {
+            game.IsSelected = _dragSelectValue;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnGameListPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_dragSelecting)
+        {
+            return;
+        }
+
+        _dragSelecting = false;
+        GameList.ReleaseMouseCapture();
+        e.Handled = true;
+    }
+
+    private void OnGameListLostMouseCapture(object sender, MouseEventArgs e)
+    {
+        _dragSelecting = false;
     }
 
     private static T? FindAncestor<T>(DependencyObject? current)
@@ -178,5 +249,33 @@ public partial class MainWindow : Window
         }
 
         return null;
+    }
+
+    private void DumpScroll()
+    {
+        SAM.Core.Diagnostics.Log.Write(
+            $"ListBox {GameList.ActualWidth:0}x{GameList.ActualHeight:0}");
+        DumpScrollChildren(GameList, 0);
+    }
+
+    private static void DumpScrollChildren(DependencyObject parent, int depth)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if (child is ScrollBar bar)
+            {
+                var track = bar.Template.FindName("PART_Track", bar) as Track;
+                var thumb = track?.Thumb;
+                SAM.Core.Diagnostics.Log.Write(
+                    $"  ScrollBar {bar.Orientation} {bar.ActualWidth:0}x{bar.ActualHeight:0} " +
+                    $"viewport={bar.ViewportSize:0} max={bar.Maximum:0} " +
+                    $"track={track?.ActualWidth:0}x{track?.ActualHeight:0} " +
+                    $"thumb={thumb?.ActualWidth:0}x{thumb?.ActualHeight:0}");
+            }
+
+            DumpScrollChildren(child, depth + 1);
+        }
     }
 }

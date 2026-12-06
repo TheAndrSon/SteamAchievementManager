@@ -11,6 +11,7 @@
     <sys:String x:Key="Nav.Completed">Пройдено на 100%</sys:String>
     <sys:String x:Key="Nav.Cards">Есть карточки</sys:String>
     <sys:String x:Key="Nav.Installed">Установленные</sys:String>
+    <sys:String x:Key="Filter.HideEmpty">Скрывать игры без достижений и карточек</sys:String>
     <sys:String x:Key="Nav.Tools">ИНСТРУМЕНТЫ</sys:String>
     <sys:String x:Key="Nav.Bulk">Массовые действия</sys:String>
 
@@ -30,6 +31,7 @@
     <sys:String x:Key="Action.Done">Готово</sys:String>
     <sys:String x:Key="Action.LoadAllAchievements">Загрузить достижения</sys:String>
     <sys:String x:Key="Action.UnlockSelected">Получить достижения</sys:String>
+    <sys:String x:Key="Action.UnlockMissing">Получить неоткрытые</sys:String>
     <sys:String x:Key="Action.ResetStats">Сбросить статистику</sys:String>
     <sys:String x:Key="Action.LoadAchievements">Загрузить достижения</sys:String>
     <sys:String x:Key="Action.UnlockAll">Разблокировать все</sys:String>
@@ -61,6 +63,9 @@
     <sys:String x:Key="Scan.ConfirmBody">Загрузить прогресс для {0} игр? Старые данные сохранятся и обновятся.</sys:String>
     <sys:String x:Key="Scan.Now">Обновить сейчас</sys:String>
     <sys:String x:Key="Scan.Later">Позже</sys:String>
+    <sys:String x:Key="Scan.Cancel">Прервать</sys:String>
+    <sys:String x:Key="Scan.CancelHint">Можно прервать в любой момент, уже загруженные данные сохранятся.</sys:String>
+    <sys:String x:Key="Scan.Cancelled">Загрузка прервана</sys:String>
 
     <sys:String x:Key="Game.CardsShort">карт.</sys:String>
     <sys:String x:Key="Game.Achievements">Достижения</sys:String>
@@ -87,6 +92,7 @@
     <sys:String x:Key="Game.UnlockSelected">Получить выбранные</sys:String>
     <sys:String x:Key="Game.LockSelected">Сбросить выбранные</sys:String>
     <sys:String x:Key="Game.ConfirmUnlockSelected">Получить {0} выбранных достижений? Изменения сразу уйдут в Steam.</sys:String>
+    <sys:String x:Key="Game.ConfirmUnlockMissing">Получить все неоткрытые достижения этой игры? Уже полученные не изменятся.</sys:String>
     <sys:String x:Key="Game.ConfirmLockSelected">Сбросить {0} выбранных достижений? Изменения сразу уйдут в Steam.</sys:String>
 
     <sys:String x:Key="Settings.Title">Настройки</sys:String>
@@ -123,6 +129,7 @@
     <sys:String x:Key="Bulk.Close">Закрыть</sys:String>
     <sys:String x:Key="Bulk.DryRun">Пробный запуск (ничего не менять)</sys:String>
     <sys:String x:Key="Bulk.Start">Начать</sys:String>
+    <sys:String x:Key="Bulk.OpenMany">Выбрано {0} игр. Открыть столько окон? Это может занять много памяти и времени.</sys:String>
 
     <sys:String x:Key="Empty.NoGames">Игры не найдены. Проверьте, что Steam установлен и запущен.</sys:String>
     <sys:String x:Key="Empty.NoMatches">Нет игр, подходящих под фильтр.</sys:String>
