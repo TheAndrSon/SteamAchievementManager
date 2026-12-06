@@ -15,6 +15,12 @@ public partial class GameItemViewModel : ObservableObject
     {
         Game = game;
         _covers = covers;
+        Game.ProgressChanged += OnGameProgressChanged;
+    }
+
+    private void OnGameProgressChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(string.Empty);
     }
 
     public GameSummary Game { get; }
@@ -132,6 +138,7 @@ public partial class GameItemViewModel : ObservableObject
         Game.AchievementUnlocked = Math.Clamp(unlocked, 0, total);
         Game.ProgressKnown = true;
         Game.ProgressFetchedAt = fetchedAt;
+        Game.NotifyProgressChanged();
         OnPropertyChanged(string.Empty);
     }
 

@@ -166,6 +166,28 @@ public sealed class BulkRunner
             }
 
             _cache?.Invalidate(game.AppId);
+            if (action == BulkAction.UnlockAll)
+            {
+                game.AchievementTotal = definitions?.Count ?? game.AchievementTotal;
+                game.AchievementUnlocked = Math.Max(0, game.AchievementTotal - result.SkippedProtected);
+                game.ProgressKnown = true;
+            }
+            else if (action == BulkAction.LockAll)
+            {
+                game.AchievementUnlocked = 0;
+            }
+            else if (action == BulkAction.ResetStats)
+            {
+                game.AchievementUnlocked = 0;
+            }
+            else if (action == BulkAction.UnlockMissing && game.ProgressKnown)
+            {
+                game.AchievementUnlocked = Math.Min(
+                    game.AchievementTotal,
+                    game.AchievementUnlocked + result.Changed);
+            }
+
+            game.NotifyProgressChanged();
 
             string message = action == BulkAction.ResetStats
                 ? "Stats reset."

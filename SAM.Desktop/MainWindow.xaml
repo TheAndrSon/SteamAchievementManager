@@ -152,11 +152,13 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
 
-                            <CheckBox Content="{DynamicResource Filter.HideEmpty}"
-                                      IsChecked="{Binding HideEmptyGames, Mode=TwoWay}"
-                                      Foreground="{DynamicResource SamText}"
-                                      FontSize="10.5"
-                                      Margin="14,10,14,2" />
+                            <ToggleButton Style="{StaticResource SamSwitch}"
+                                          IsChecked="{Binding HideEmptyGames, Mode=TwoWay}"
+                                          Margin="14,10,14,2">
+                                <TextBlock Text="{DynamicResource Filter.HideEmpty}"
+                                           TextWrapping="Wrap"
+                                           FontSize="10.5" />
+                            </ToggleButton>
 
                             <TextBlock Text="{DynamicResource Nav.Tools}"
                                        Style="{StaticResource SamSectionLabel}" />
@@ -289,6 +291,7 @@
                                  BorderThickness="0"
                                  Padding="0"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Hidden"
                                  VirtualizingPanel.IsVirtualizing="True"
                                  VirtualizingPanel.VirtualizationMode="Recycling"
                                  VirtualizingPanel.ScrollUnit="Pixel"
@@ -545,6 +548,42 @@
                             </StackPanel>
                         </Border>
 
+                        <Grid x:Name="ScrollOverlay"
+                              Panel.ZIndex="10"
+                              Width="10"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Stretch"
+                              Margin="0,4,2,4"
+                              Background="{x:Null}"
+                              SizeChanged="OnScrollAreaSizeChanged">
+                            <Thumb x:Name="ScrollThumb"
+                                   Width="8"
+                                   Height="64"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Top"
+                                   Margin="0,0,2,0"
+                                   Cursor="Hand"
+                                   DragDelta="OnScrollThumbDragDelta">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border x:Name="Root"
+                                                Background="#FF66758A"
+                                                CornerRadius="4"
+                                                Opacity="0.9" />
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Root" Property="Background" Value="#FF8FA3BD" />
+                                                <Setter TargetName="Root" Property="Opacity" Value="1" />
+                                            </Trigger>
+                                            <Trigger Property="IsDragging" Value="True">
+                                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource SamAccent}" />
+                                                <Setter TargetName="Root" Property="Opacity" Value="1" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
                     </Grid>
 
                     <!-- Selection action bar -->

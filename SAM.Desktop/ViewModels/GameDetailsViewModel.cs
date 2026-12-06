@@ -142,6 +142,7 @@ public partial class GameDetailsViewModel : ObservableObject
         Game.AchievementUnlocked = data.States.Count(s => s.IsAchieved);
         Game.ProgressKnown = true;
         Game.ProgressFetchedAt = DateTimeOffset.Now;
+        Game.NotifyProgressChanged();
         OnPropertyChanged(nameof(ProgressText));
         OnPropertyChanged(nameof(ProgressValue));
     }

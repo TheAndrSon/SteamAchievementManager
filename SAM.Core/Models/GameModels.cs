@@ -47,6 +47,8 @@ public sealed record BadgeInfo(
 
 public sealed class GameSummary
 {
+    public event EventHandler? ProgressChanged;
+
     public required uint AppId { get; init; }
     public string Name { get; set; } = "";
     public bool IsInstalled { get; set; }
@@ -78,4 +80,9 @@ public sealed class GameSummary
         : $"https://cdn.steamstatic.com/steamcommunity/public/images/apps/{AppId}/{IconHash}.jpg";
 
     public string StoreUrl => $"https://store.steampowered.com/app/{AppId}/";
+
+    public void NotifyProgressChanged()
+    {
+        ProgressChanged?.Invoke(this, EventArgs.Empty);
+    }
 }

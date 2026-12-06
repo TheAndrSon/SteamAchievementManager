@@ -64,7 +64,7 @@ public static class SmoothScroll
             return;
         }
 
-        double step = 48.0;
+        double step = 55.2;
         double target = Math.Clamp(
             viewer.VerticalOffset - (e.Delta / 120.0) * step,
             0,

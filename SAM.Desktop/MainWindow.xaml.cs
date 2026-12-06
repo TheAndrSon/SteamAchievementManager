@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SAM.Core.Steam;
 using SAM.Core.Storage;
 using SAM.Desktop.ViewModels;
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
     private readonly Services.AchievementCache _achievementCache;
     private bool _dragSelecting;
     private bool _dragSelectValue;
+    private ScrollViewer? _listScrollViewer;
 
     public MainWindow(
         MainViewModel viewModel,
@@ -63,6 +65,7 @@ public partial class MainWindow : Window
         {
             await _viewModel.InitializeAsync();
             await _viewModel.PromptStartupCacheAsync();
+            await Dispatcher.InvokeAsync(InitializeOverlayScroll, DispatcherPriority.Loaded);
             if (Environment.GetCommandLineArgs().Contains("--dump-scroll"))
             {
                 await Task.Delay(1500);
@@ -235,6 +238,95 @@ public partial class MainWindow : Window
         _dragSelecting = false;
     }
 
+    private void InitializeOverlayScroll()
+    {
+        _listScrollViewer = FindVisualChild<ScrollViewer>(GameList);
+        if (_listScrollViewer is null)
+        {
+            return;
+        }
+
+        _listScrollViewer.ScrollChanged -= OnListScrollChanged;
+        _listScrollViewer.ScrollChanged += OnListScrollChanged;
+        UpdateOverlayScroll();
+    }
+
+    private void OnListScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        UpdateOverlayScroll();
+    }
+
+    private void OnScrollAreaSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateOverlayScroll();
+    }
+
+    private void UpdateOverlayScroll()
+    {
+        if (_listScrollViewer is null)
+        {
+            return;
+        }
+
+        double track = ScrollOverlay.ActualHeight;
+        double scrollable = _listScrollViewer.ScrollableHeight;
+        double extent = _listScrollViewer.ExtentHeight;
+        if (track <= 0 || scrollable <= 0 || extent <= 0)
+        {
+            ScrollThumb.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        ScrollThumb.Visibility = Visibility.Visible;
+        double thumbHeight = Math.Clamp(track * _listScrollViewer.ViewportHeight / extent, 48, track);
+        ScrollThumb.Height = thumbHeight;
+        double maxTop = Math.Max(0, track - thumbHeight);
+        double top = maxTop * (_listScrollViewer.VerticalOffset / scrollable);
+        ScrollThumb.Margin = new Thickness(0, Math.Clamp(top, 0, maxTop), 2, 0);
+    }
+
+    private void OnScrollThumbDragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (_listScrollViewer is null)
+        {
+            return;
+        }
+
+        double track = ScrollOverlay.ActualHeight;
+        double scrollable = _listScrollViewer.ScrollableHeight;
+        double maxTop = Math.Max(0, track - ScrollThumb.Height);
+        if (maxTop <= 0 || scrollable <= 0)
+        {
+            return;
+        }
+
+        double next = _listScrollViewer.VerticalOffset + e.VerticalChange * (scrollable / maxTop);
+        _listScrollViewer.ScrollToVerticalOffset(Math.Clamp(next, 0, scrollable));
+        e.Handled = true;
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            T? nested = FindVisualChild<T>(child);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
     private static T? FindAncestor<T>(DependencyObject? current)
         where T : DependencyObject
     {
@@ -255,6 +347,21 @@ public partial class MainWindow : Window
     {
         SAM.Core.Diagnostics.Log.Write(
             $"ListBox {GameList.ActualWidth:0}x{GameList.ActualHeight:0}");
+        SAM.Core.Diagnostics.Log.Write(
+            $"  Overlay {ScrollOverlay.ActualWidth:0}x{ScrollOverlay.ActualHeight:0} " +
+            $"thumb={ScrollThumb.ActualHeight:0} margin={ScrollThumb.Margin} " +
+            $"visible={ScrollThumb.Visibility}");
+        var hit = GameList.InputHitTest(new Point(GameList.ActualWidth - 8, 8));
+        if (hit is FrameworkElement element)
+        {
+            SAM.Core.Diagnostics.Log.Write(
+                $"  Hit: {element.GetType().FullName} {element.ActualWidth:0}x{element.ActualHeight:0} " +
+                $"parent={VisualTreeHelper.GetParent(element)?.GetType().Name}");
+        }
+        else
+        {
+            SAM.Core.Diagnostics.Log.Write("  Hit: <null>");
+        }
         DumpScrollChildren(GameList, 0);
     }
 
