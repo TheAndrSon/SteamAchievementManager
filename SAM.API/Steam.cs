@@ -60,7 +60,37 @@ namespace SAM.API
 
         public static string GetInstallPath()
         {
-            return (string)Registry.GetValue(@"HKEY_LOCAL_MACHINE\Software\Valve\Steam", "InstallPath", null);
+            foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            {
+                try
+                {
+                    using var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                    using var key = baseKey.OpenSubKey(@"Software\Valve\Steam");
+                    if (key?.GetValue("InstallPath") is string path && Directory.Exists(path))
+                    {
+                        return Path.GetFullPath(path);
+                    }
+                }
+                catch
+                {
+                    // try the next registry view
+                }
+            }
+
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
+                if (key?.GetValue("SteamPath") is string path && Directory.Exists(path))
+                {
+                    return Path.GetFullPath(path);
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+
+            return null;
         }
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Ansi)]

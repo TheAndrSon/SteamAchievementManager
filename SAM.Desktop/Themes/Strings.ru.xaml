@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="App.Title">Steam Achievement Manager</sys:String>
+    <sys:String x:Key="App.Subtitle">Material edition</sys:String>
+
+    <sys:String x:Key="Nav.Library">БИБЛИОТЕКА</sys:String>
+    <sys:String x:Key="Nav.All">Все игры</sys:String>
+    <sys:String x:Key="Nav.Unearned">Есть незакрытые</sys:String>
+    <sys:String x:Key="Nav.Completed">Пройдено на 100%</sys:String>
+    <sys:String x:Key="Nav.Cards">Есть дропы карточек</sys:String>
+    <sys:String x:Key="Nav.Installed">Установленные</sys:String>
+    <sys:String x:Key="Nav.Tools">ИНСТРУМЕНТЫ</sys:String>
+    <sys:String x:Key="Nav.Bulk">Массовые действия</sys:String>
+
+    <sys:String x:Key="Header.Library">Библиотека</sys:String>
+    <sys:String x:Key="Header.GamesCount">{0} игр</sys:String>
+    <sys:String x:Key="Header.SelectedCount">Выбрано: {0}</sys:String>
+    <sys:String x:Key="Header.SelectedLabel">игр выбрано</sys:String>
+
+    <sys:String x:Key="Search.Hint">Поиск по названию или AppID</sys:String>
+
+    <sys:String x:Key="Action.Refresh">Обновить</sys:String>
+    <sys:String x:Key="Action.Settings">Настройки</sys:String>
+    <sys:String x:Key="Action.Language">Сменить язык</sys:String>
+    <sys:String x:Key="Action.SelectAll">Выбрать все</sys:String>
+    <sys:String x:Key="Action.ClearSelection">Снять выделение</sys:String>
+    <sys:String x:Key="Action.UnlockSelected">Получить достижения</sys:String>
+    <sys:String x:Key="Action.ResetStats">Сбросить статистику</sys:String>
+    <sys:String x:Key="Action.LoadAchievements">Загрузить достижения</sys:String>
+    <sys:String x:Key="Action.UnlockAll">Разблокировать все</sys:String>
+    <sys:String x:Key="Action.LockAll">Снять все</sys:String>
+    <sys:String x:Key="Action.Store">Сохранить в Steam</sys:String>
+    <sys:String x:Key="Action.OpenStore">Страница в Steam</sys:String>
+    <sys:String x:Key="Action.Open">Открыть</sys:String>
+    <sys:String x:Key="Action.Close">Закрыть</sys:String>
+    <sys:String x:Key="Action.Save">Сохранить</sys:String>
+    <sys:String x:Key="Action.Cancel">Отмена</sys:String>
+    <sys:String x:Key="Action.Test">Проверить ключ</sys:String>
+
+    <sys:String x:Key="View.Grid">Плитка</sys:String>
+    <sys:String x:Key="View.Compact">Компактный список</sys:String>
+
+    <sys:String x:Key="Status.Ready">Готово</sys:String>
+    <sys:String x:Key="Status.LoadingLibrary">Загружаем библиотеку…</sys:String>
+    <sys:String x:Key="Status.LoadingProgress">Обновляем прогресс достижений…</sys:String>
+    <sys:String x:Key="Status.Loaded">Загружено {0} игр</sys:String>
+    <sys:String x:Key="Status.NoApiKey">Нет ключа Steam Web API — доступна только установленная библиотека</sys:String>
+    <sys:String x:Key="Status.PrivacyWarning">Профиль Steam закрыт — прогресс и карточки могут быть недоступны</sys:String>
+    <sys:String x:Key="Status.Selected">Выбрано игр: {0}</sys:String>
+    <sys:String x:Key="Status.Error">Ошибка: {0}</sys:String>
+
+    <sys:String x:Key="Game.Achievements">Достижения</sys:String>
+    <sys:String x:Key="Game.Progress">Прогресс</sys:String>
+    <sys:String x:Key="Game.Playtime">Наиграно</sys:String>
+    <sys:String x:Key="Game.LastPlayed">Последний запуск</sys:String>
+    <sys:String x:Key="Game.LoadHint">Достижения не загружаются автоматически. Нажмите кнопку ниже, чтобы запросить прогресс из Steam.</sys:String>
+    <sys:String x:Key="Game.LoadHintNoKey">Для загрузки прогресса нужен Steam Web API key. Откройте настройки и добавьте ключ.</sys:String>
+    <sys:String x:Key="Game.Loading">Загружаем достижения…</sys:String>
+    <sys:String x:Key="Game.NoAchievements">У этой игры нет достижений или схема недоступна.</sys:String>
+    <sys:String x:Key="Game.NoProgress">Прогресс недоступен: нужен Steam Web API key.</sys:String>
+    <sys:String x:Key="Game.Protected">Защищённое достижение — изменить нельзя.</sys:String>
+    <sys:String x:Key="Game.Achieved">Получено</sys:String>
+    <sys:String x:Key="Game.NotAchieved">Не получено</sys:String>
+    <sys:String x:Key="Game.Working">Записываем изменения в Steam…</sys:String>
+    <sys:String x:Key="Game.ConfirmUnlock">Разблокировать все достижения этой игры? Изменения сразу уйдут в профиль Steam.</sys:String>
+    <sys:String x:Key="Game.ConfirmLock">Снять все достижения этой игры? Изменения сразу уйдут в профиль Steam.</sys:String>
+    <sys:String x:Key="Game.Stats">Статистика</sys:String>
+    <sys:String x:Key="Game.StatsHint">Редактирование статистики появится в следующем обновлении.</sys:String>
+
+    <sys:String x:Key="Settings.Title">Настройки</sys:String>
+    <sys:String x:Key="Settings.ApiKey">Steam Web API key</sys:String>
+    <sys:String x:Key="Settings.ApiKeyHint">Ключ хранится локально в зашифрованном виде (Windows DPAPI) и никогда не попадает в репозиторий.</sys:String>
+    <sys:String x:Key="Settings.Language">Язык</sys:String>
+    <sys:String x:Key="Settings.Pattern">Фон</sys:String>
+    <sys:String x:Key="Settings.Pattern.Blueprint">Чертёжная сетка</sys:String>
+    <sys:String x:Key="Settings.Pattern.Diagonal">Диагональные линии</sys:String>
+    <sys:String x:Key="Settings.Pattern.Dots">Точечная матрица</sys:String>
+    <sys:String x:Key="Settings.CacheHours">Обновлять кэш прогресса, часов</sys:String>
+    <sys:String x:Key="Settings.TestOk">Ключ работает: получено {0} игр.</sys:String>
+    <sys:String x:Key="Settings.TestFail">Не удалось проверить ключ. Проверьте ключ и доступ к Steam.</sys:String>
+
+    <sys:String x:Key="Privacy.Title">Ограниченный профиль Steam</sys:String>
+    <sys:String x:Key="Privacy.Body">Ваш профиль Steam или детали игр закрыты. Из-за этого приложение не сможет читать прогресс достижений, дропы карточек и инвентарь. Откройте Steam → Профиль → Изменить профиль → Настройки приватности и разрешите «Детали игр» и «Инвентарь» (или хотя бы для себя). Достижения при этом всё равно можно менять через локальный клиент Steam.</sys:String>
+
+    <sys:String x:Key="Bulk.Title">Массовые действия</sys:String>
+    <sys:String x:Key="Bulk.Body">Выбрано игр: {0}. Действия будут выполняться по одной игре с отчётом о результате.</sys:String>
+    <sys:String x:Key="Bulk.Warning">Изменение достижений и статистики необратимо без резервной копии. Продолжить?</sys:String>
+    <sys:String x:Key="Bulk.ResetWarning">СБРОС СТАТИСТИКИ необратим. Будут сброшены статы и достижения выбранных игр. Продолжить?</sys:String>
+    <sys:String x:Key="Bulk.Status.Waiting">Ожидание</sys:String>
+    <sys:String x:Key="Bulk.Status.Running">Выполняется…</sys:String>
+    <sys:String x:Key="Bulk.Status.Success">Готово</sys:String>
+    <sys:String x:Key="Bulk.Status.Failed">Ошибка</sys:String>
+    <sys:String x:Key="Bulk.Status.Skipped">Пропущено</sys:String>
+    <sys:String x:Key="Bulk.Complete">Готово</sys:String>
+    <sys:String x:Key="Bulk.Cancelled">Отменено</sys:String>
+    <sys:String x:Key="Bulk.Cancel">Отменить</sys:String>
+    <sys:String x:Key="Bulk.Close">Закрыть</sys:String>
+    <sys:String x:Key="Bulk.DryRun">Пробный запуск (ничего не менять)</sys:String>
+    <sys:String x:Key="Bulk.Start">Начать</sys:String>
+
+    <sys:String x:Key="Empty.NoGames">Игры не найдены. Проверьте, что Steam установлен и запущен.</sys:String>
+    <sys:String x:Key="Empty.NoMatches">Нет игр, подходящих под фильтр.</sys:String>
+
+    <sys:String x:Key="Common.Yes">Да</sys:String>
+    <sys:String x:Key="Common.No">Нет</sys:String>
+    <sys:String x:Key="Common.Ok">ОК</sys:String>
+</ResourceDictionary>

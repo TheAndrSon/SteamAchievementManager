@@ -1,20 +1,144 @@
-# Steam Achievement Manager
+# Steam Achievement Manager — Material Edition
 
-Steam Achievement Manager (SAM) is a lightweight, portable application used to manage achievements and statistics in the popular PC gaming platform Steam. This application requires the [Steam client](https://store.steampowered.com/about/), a Steam account and network access. Steam must be running and the user must be logged in.
+A fork of [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)
+based on release **7.0.41**. The goal is a faster, more comfortable desktop
+experience with a graphite Material Design UI and large-library workflows.
 
-This is the code for SAM. The closed-source version originally released in 2008, last major release in 2011, and last updated in 2013 (a hotfix).
+> **Status: early public preview.**
+> The new shell, Steam library discovery, Web API progress, local achievement
+> reads/writes, bulk unlock/lock/reset and lazy details are in place. Exact card
+> drops, badge crafting and the idle farmer are the next milestones.
 
-The code is being made available so that those interested can do as they like with it.
+<p align="center">
+  <img src="docs/screenshot-main.png" alt="SAM Material Edition main window" width="900">
+</p>
 
-There are some changes to the code since the last closed-source release:
-- General code maintenance to bring it into a more modern state.
-- Icons have been replaced with ones from the Fugue Icons set.
-- Version has been bumped to 7.0.x.x to indicate the open-source release.
+<p align="center">
+  <img src="docs/screenshot-game.png" alt="Game details with lazy achievement loading" width="820">
+</p>
 
-[Download latest release](https://github.com/gibbed/SteamAchievementManager/releases/latest).
+## Why this fork
 
-[![Build status](https://ci.appveyor.com/api/projects/status/00vic6jliar6j0ol/branch/master?svg=true)](https://ci.appveyor.com/project/gibbed/steamachievementmanager/branch/master)
+The original SAM is reliable but the WinForms picker eagerly downloads a huge
+game list and opens each game straight into a blocking achievement request.
+This fork keeps the proven Steam interop core and rebuilds the experience:
 
-## Attribution
+- **Material Design 3, dark graphite theme**, small corner radii and a subtle
+  blueprint-grid background.
+- **Fast library start**: installed games come from local Steam manifests;
+  owned games and progress come from the Steam Web API and are cached.
+- **Virtualized grid and compact list** with `x/y` achievement counters,
+  completion progress and selection.
+- **Lazy details**: opening a game no longer requests stats. The game window
+  shows a “Load achievements” action; data is fetched only when asked.
+- **Mass selection**: filter, select all filtered games, deselect individual
+  games, then run bulk unlock / lock / reset with per-game progress and a safe
+  dry-run mode.
+- **Card-aware filters** (planned): games with trading cards and card drops
+  remaining.
+- **RU/EN** interface with runtime switching.
+- **Encrypted API key storage** using Windows DPAPI; the key never enters the
+  repository.
 
-Most (if not all) icons are from the [Fugue Icons](https://p.yusukekamiyamane.com/) set.
+## Current state
+
+| Area | State |
+| --- | --- |
+| New WPF shell, theme, background patterns, RU/EN | Done |
+| Local Steam discovery (libraries, manifests, schemas, active user) | Done |
+| Steam Web API owned games, achievement progress, badges | Done |
+| Grid / compact list, search, filters, selection | Done |
+| Lazy game details via Web API | Done |
+| Local achievement write through `steamclient.dll` (worker) | Done |
+| Bulk unlock / lock / reset with progress and dry-run | Done |
+| Card drops remaining + badge crafting | Planned |
+| Tray mode / idle farmer | Planned |
+
+## Build
+
+Requirements: Windows 10/11, .NET 8 SDK.
+
+```powershell
+.\build.ps1
+```
+
+The script publishes the x86 worker into `artifacts\win-x86\worker` and the
+self-contained desktop app into `artifacts\win-x86`. For a manual build:
+
+```powershell
+dotnet publish SAM.Worker\SAM.Worker.csproj `
+  -c Release -r win-x86 --self-contained true `
+  -o artifacts\win-x86\worker
+
+dotnet publish SAM.Desktop\SAM.Desktop.csproj `
+  -c Release -r win-x86 --self-contained true `
+  -o artifacts\win-x86
+```
+
+The app must be **x86** because it talks to the 32-bit `steamclient.dll`.
+The published folder is self-contained and does not require a separate .NET
+runtime installation.
+
+Run from source during development:
+
+```powershell
+dotnet run --project SAM.Desktop\SAM.Desktop.csproj
+```
+
+`dotnet run` uses the SDK host; publishing `win-x86` is the supported way to
+get a runnable build on machines that only have a 64-bit runtime.
+
+## Steam Web API key
+
+The key is optional, but strongly recommended: it enables the owned-games
+library, achievement progress counters, filters and fast game details.
+
+1. Sign in at <https://steamcommunity.com/dev/apikey>.
+2. Enter any domain label, for example `localhost` or `sam.local`. Steam uses
+   it only as a label; it is not validated.
+3. Copy the 32-character key.
+4. Open **Settings** in the app and paste it into **Steam Web API key**.
+5. The app encrypts it with Windows DPAPI for the current user and stores it in
+   `%LOCALAPPDATA%\SAM-Studio\settings.json`.
+
+Do not commit the key or send it to anyone. The default Steam limit is
+100,000 Web API calls per day; the app batches progress requests and caches
+results to stay far below that.
+
+## Privacy requirements
+
+For progress and card features the Steam profile should be public, at least
+for **Game details**. If it is private, the app shows a warning: achievement
+writes through the local Steam client still work, but progress counters,
+card drops and inventory cannot be read.
+
+## Cards and drops — important limitation
+
+Steam does **not** expose “card drops remaining” through the public Web API or
+public community pages. Only the logged-in owner sees that value on
+`steamcommunity.com/my/badges`. Planned options:
+
+1. Optional Steam Community sign-in through WebView2, with the session stored
+   encrypted; parse the owner badge page exactly like ArchiSteamFarm does.
+2. ASF integration if ASF is already configured.
+3. Without sign-in: show “has trading cards” and badge level only.
+
+Card farming is a separate subsystem: it idles a game through `steam_api.dll`
+(or SteamKit2), one game at a time, and cannot be instant — a drop is typically
+one card per ~30 minutes of “play”. See
+[docs/CARDS_AND_FARMING.md](docs/CARDS_AND_FARMING.md) for the full design.
+
+## Project layout
+
+- `SAM.API/` — original native Steam client interop, ported to .NET 8.
+- `SAM.Core/` — Steam discovery, Valve KeyValues, Web API client, storage.
+- `SAM.Desktop/` — new WPF application.
+- `SAM.Game/`, `SAM.Picker/` — original WinForms UI, kept for reference.
+- `docs/` — screenshots and design notes.
+
+## Attribution and license
+
+Original project and Steam interop: **Rick (gibbed)**, zlib license.
+This is an **altered version** of the original software, not the original
+itself. See [LICENSE.txt](LICENSE.txt). The original copyright notice is kept
+in every derived source file.

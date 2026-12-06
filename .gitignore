@@ -389,3 +389,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 .idea/
 *.sln.iml
+
+# SAM fork build artifacts
+artifacts/
+*.log
+.sam/

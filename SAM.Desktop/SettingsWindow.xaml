@@ -1,0 +1,155 @@
+<Window x:Class="SAM.Desktop.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Settings.Title}"
+        Width="580"
+        Height="610"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SamBackground}"
+        Foreground="{DynamicResource SamText}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Rectangle Fill="{DynamicResource AppPatternBrush}" IsHitTestVisible="False" />
+        <Grid Margin="24,20,24,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="{DynamicResource Settings.Title}"
+                           FontSize="22"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource App.Title}"
+                           FontSize="10.5"
+                           Foreground="{DynamicResource SamTextMuted}"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Margin="0,22,0,0">
+                <TextBlock Text="{DynamicResource Settings.ApiKey}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,6" />
+                <PasswordBox x:Name="ApiKeyBox"
+                             Height="36"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"
+                             Background="{DynamicResource SamSurfaceAlt}"
+                             Foreground="{DynamicResource SamText}"
+                             BorderBrush="{DynamicResource SamBorder}"
+                             BorderThickness="1" />
+                <TextBlock Text="{DynamicResource Settings.ApiKeyHint}"
+                           FontSize="9.5"
+                           Foreground="{DynamicResource SamTextMuted}"
+                           TextWrapping="Wrap"
+                           Margin="0,6,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Style="{StaticResource SamSecondaryButton}"
+                            Click="OnTestKey"
+                            Padding="10,6">
+                        <TextBlock Text="{DynamicResource Action.Test}" FontSize="10.5" />
+                    </Button>
+                    <TextBlock x:Name="TestResult"
+                               FontSize="10"
+                               Foreground="{DynamicResource SamTextSecondary}"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.Language}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <ComboBox x:Name="LanguageCombo"
+                              Height="34"
+                              Background="{DynamicResource SamSurfaceAlt}"
+                              Foreground="{DynamicResource SamText}"
+                              BorderBrush="{DynamicResource SamBorder}">
+                        <ComboBoxItem Content="Русский" Tag="ru" />
+                        <ComboBoxItem Content="English" Tag="en" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{DynamicResource Settings.Pattern}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <ComboBox x:Name="PatternCombo"
+                              Height="34"
+                              Background="{DynamicResource SamSurfaceAlt}"
+                              Foreground="{DynamicResource SamText}"
+                              BorderBrush="{DynamicResource SamBorder}">
+                        <ComboBoxItem Content="{DynamicResource Settings.Pattern.Blueprint}" Tag="BlueprintGrid" />
+                        <ComboBoxItem Content="{DynamicResource Settings.Pattern.Diagonal}" Tag="Diagonal" />
+                        <ComboBoxItem Content="{DynamicResource Settings.Pattern.Dots}" Tag="Dots" />
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="3" Margin="0,16,0,0">
+                <TextBlock Text="{DynamicResource Settings.CacheHours}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,6" />
+                <TextBox x:Name="CacheHoursBox"
+                         Width="120"
+                         Height="34"
+                         HorizontalAlignment="Left"
+                         Padding="8,0"
+                         VerticalContentAlignment="Center"
+                         Background="{DynamicResource SamSurfaceAlt}"
+                         Foreground="{DynamicResource SamText}"
+                         BorderBrush="{DynamicResource SamBorder}"
+                         BorderThickness="1" />
+            </StackPanel>
+
+            <Border Grid.Row="5"
+                    Margin="0,18,0,0"
+                    Padding="12"
+                    Background="{DynamicResource SamSurface}"
+                    BorderBrush="{DynamicResource SamBorder}"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                <TextBlock Text="{DynamicResource Privacy.Body}"
+                           FontSize="10"
+                           Foreground="{DynamicResource SamTextSecondary}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Grid.Row="6"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,16,0,0">
+                <Button Style="{StaticResource SamSecondaryButton}"
+                        Click="OnCancel"
+                        Margin="0,0,8,0"
+                        Padding="14,7">
+                    <TextBlock Text="{DynamicResource Action.Cancel}" FontSize="11" />
+                </Button>
+                <Button Style="{StaticResource SamPrimaryButton}"
+                        Click="OnSave"
+                        Padding="16,7">
+                    <TextBlock Text="{DynamicResource Action.Save}" FontSize="11" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
