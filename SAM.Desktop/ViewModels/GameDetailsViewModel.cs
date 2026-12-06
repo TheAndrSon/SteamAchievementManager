@@ -48,6 +48,8 @@ public partial class GameDetailsViewModel : ObservableObject
     }
 
     public GameSummary Game { get; }
+    public uint AppId => Game.AppId;
+    public ulong SteamId => _steamId;
     public string Title => Game.Name;
     public string AppIdText => $"AppID {Game.AppId}";
     public string PlaytimeText => Game.PlaytimeMinutes <= 0

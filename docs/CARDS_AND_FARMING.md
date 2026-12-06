@@ -82,17 +82,17 @@ made instant and Steam only counts one "played" game at a time.
 
 ### Important implementation note
 
-A direct connection to `steamclient.dll` (the way SAM reads/writes stats) does
-**not** mark an app as playing. It can update the local “last played” metadata,
-but `GetPlayerSummaries` still reports an empty `gameid` and Steam does not add
-playtime. Hours/card farming therefore needs either:
+The original SAM.Game.exe keeps a Steam client pipe open for the whole time its
+manager window is open. Steam counts that time as playtime and updates the
+last-played timestamp; `GetPlayerSummaries` may still show an empty `gameid`,
+but the playtime counter in `localconfig.vdf` grows.
 
-- a separate `steam_api.dll` idler process (one app at a time), or
-- SteamKit2 login with `ClientGamesPlayed` (can set multiple apps, but needs
-  credentials/Steam Guard).
-
-This is separate from the achievement manager and should be an explicit opt-in
-module.
+A short-lived worker (read/unlock and exit) does **not** keep the app “playing”.
+The classic build now launches a persistent `SAM.Worker --action hold` process
+for every open game window; it exits when the window (or the main app) closes.
+That reproduces the original behavior without downloading or launching the game.
+Card/hours farming still needs exact card drops (owner session), but the
+“playing”/hours part is implemented.
 
 ### Risks
 

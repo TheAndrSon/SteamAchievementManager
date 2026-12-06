@@ -225,6 +225,21 @@ public sealed class LocalSteam
             steamId.ToString(CultureInfo.InvariantCulture),
             "config",
             "localconfig.vdf");
+        if (!File.Exists(path))
+        {
+            // Steam stores userdata under the 32-bit account id, not SteamID64.
+            const ulong SteamId64Base = 76561197960265728UL;
+            if (steamId > SteamId64Base)
+            {
+                string accountId = (steamId - SteamId64Base).ToString(CultureInfo.InvariantCulture);
+                path = Path.Combine(
+                    SteamPath,
+                    "userdata",
+                    accountId,
+                    "config",
+                    "localconfig.vdf");
+            }
+        }
         KeyValue? root = KeyValue.LoadAsText(path);
         KeyValue? apps = root?["UserLocalConfigStore"]?["Software"]?["Valve"]?["Steam"]?["apps"];
         if (apps?.Children is null)

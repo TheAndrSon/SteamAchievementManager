@@ -31,6 +31,9 @@ This fork keeps the proven Steam interop core and rebuilds the experience:
   completion progress and selection.
 - **Lazy details**: opening a game no longer requests stats. The game window
   shows a “Load achievements” action; data is fetched only when asked.
+- **Playtime session**: while a game window is open, a persistent local Steam
+  pipe keeps the app “playing”, so Steam counts hours exactly like the original
+  SAM.Game.exe. The session is closed with the window.
 - **Mass selection**: click “Select games”, drag across cards or compact rows to
   paint the selection, select all filtered games, open selected game windows, or
   run bulk unlock / lock / reset with per-game progress and a safe dry-run mode.
@@ -74,6 +77,7 @@ settings are shared.
 | Grid / compact list, search, filters, selection | Done |
 | Lazy game details via Web API | Done |
 | Local achievement write through `steamclient.dll` (worker) | Done |
+| Playtime session while a game window is open | Done |
 | Bulk unlock / lock / reset with progress and dry-run | Done |
 | Per-achievement selection and actions | Done |
 | Full library achievement preload with cancel | Done |

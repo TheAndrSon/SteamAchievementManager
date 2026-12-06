@@ -54,7 +54,7 @@ internal static class Program
     private static WorkerResult Run(WorkerArguments options)
     {
         List<AchievementDefinition> definitions = LoadDefinitions(options);
-        if (options.Action is not "reset" && definitions.Count == 0)
+        if (options.Action is not ("reset" or "hold") && definitions.Count == 0)
         {
             return new WorkerResult
             {
@@ -112,6 +112,47 @@ internal static class Program
                 Action = options.Action,
                 Success = false,
                 Error = $"Steam returned result {stats.Result} (usually means the game is not owned).",
+            };
+        }
+
+        if (options.Action == "hold")
+        {
+            Console.Out.WriteLine(
+                "{\"Action\":\"hold\",\"Success\":true,\"AppId\":" +
+                options.AppId.ToString(CultureInfo.InvariantCulture) + "}");
+            Console.Out.Flush();
+            DateTime holdDeadline = options.Seconds > 0
+                ? DateTime.UtcNow.AddSeconds(options.Seconds)
+                : DateTime.MaxValue;
+            DateTime parentCheck = DateTime.UtcNow.AddSeconds(1);
+            while (DateTime.UtcNow < holdDeadline)
+            {
+                client.RunCallbacks(false);
+                Thread.Sleep(100);
+                if (options.ParentPid > 0 && DateTime.UtcNow >= parentCheck)
+                {
+                    parentCheck = DateTime.UtcNow.AddSeconds(1);
+                    try
+                    {
+                        using var parent = System.Diagnostics.Process.GetProcessById(options.ParentPid);
+                        if (parent.HasExited)
+                        {
+                            break;
+                        }
+                    }
+                    catch
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return new WorkerResult
+            {
+                AppId = options.AppId,
+                Action = options.Action,
+                Success = true,
+                Total = definitions.Count,
             };
         }
 
@@ -270,6 +311,8 @@ internal static class Program
         public string Action { get; private init; } = "unlock";
         public bool DryRun { get; private init; }
         public string? DefinitionsPath { get; private init; }
+        public int Seconds { get; private init; }
+        public int ParentPid { get; private init; }
 
         public static WorkerArguments Parse(string[] args)
         {
@@ -278,6 +321,8 @@ internal static class Program
             string action = "unlock";
             bool dryRun = false;
             string? definitions = null;
+            int seconds = 0;
+            int parentPid = 0;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -294,6 +339,12 @@ internal static class Program
                         break;
                     case "--defs" when i + 1 < args.Length:
                         definitions = args[++i];
+                        break;
+                    case "--seconds" when i + 1 < args.Length:
+                        seconds = int.Parse(args[++i], CultureInfo.InvariantCulture);
+                        break;
+                    case "--parent-pid" when i + 1 < args.Length:
+                        parentPid = int.Parse(args[++i], CultureInfo.InvariantCulture);
                         break;
                     case "--dry-run":
                         dryRun = true;
@@ -313,9 +364,9 @@ internal static class Program
                 throw new ArgumentException("--steamid is required.");
             }
 
-            if (action is not ("unlock" or "lock" or "reset" or "read" or "unlock-missing"))
+            if (action is not ("unlock" or "lock" or "reset" or "read" or "unlock-missing" or "hold"))
             {
-                throw new ArgumentException("--action must be unlock, lock, reset, read or unlock-missing.");
+                throw new ArgumentException("--action must be unlock, lock, reset, read, unlock-missing or hold.");
             }
 
             return new WorkerArguments
@@ -325,6 +376,8 @@ internal static class Program
                 Action = action,
                 DryRun = dryRun,
                 DefinitionsPath = definitions,
+                Seconds = seconds,
+                ParentPid = parentPid,
             };
         }
     }
