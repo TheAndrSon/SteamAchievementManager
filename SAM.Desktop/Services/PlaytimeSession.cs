@@ -38,7 +38,9 @@ public sealed class PlaytimeSession : IDisposable
 {
     private Process? _process;
 
-    public void Start(uint appId, ulong steamId)
+    public bool IsRunning => _process is { HasExited: false };
+
+    public bool Start(uint appId, ulong steamId)
     {
         try
         {
@@ -67,6 +69,7 @@ public sealed class PlaytimeSession : IDisposable
             {
                 _ = _process.StandardOutput.ReadToEndAsync();
                 _ = _process.StandardError.ReadToEndAsync();
+                return true;
             }
         }
         catch
@@ -74,6 +77,8 @@ public sealed class PlaytimeSession : IDisposable
             _process?.Dispose();
             _process = null;
         }
+
+        return false;
     }
 
     public void Dispose()

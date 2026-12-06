@@ -397,3 +397,7 @@ artifacts/
 
 # Local release packages (built from source)
 dist/
+
+# Local final build folders
+Final Builds/
+build/

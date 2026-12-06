@@ -1,200 +1,167 @@
-# Steam Achievement Manager — Material Edition
+# SAM Studio — Steam Achievement Manager, Material Edition
 
-A fork of [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager)
-based on release **7.0.41**. The goal is a faster, more comfortable desktop
-experience with a graphite Material Design UI and large-library workflows.
-
-> **Status: early public preview.**
-> The new shell, Steam library discovery, Web API progress, local achievement
-> reads/writes, bulk unlock/lock/reset and lazy details are in place. Exact card
-> drops, badge crafting and the idle farmer are the next milestones.
+A modern fork of [gibbed/SteamAchievementManager](https://github.com/gibbed/SteamAchievementManager),
+based on release **7.0.41**. Same local Steam interop, rebuilt as a fast WPF
+application with a graphite Material Design UI, big-library workflows and an
+optional API-free mode.
 
 <p align="center">
-  <img src="docs/screenshot-main.png" alt="SAM Material Edition main window" width="900">
+  <a href="https://github.com/TheAndrSon/SteamAchievementManager/releases/latest"><b>⬇ Download the latest release</b></a>
+</p>
+
+## Which version should I use?
+
+| | **SAM Studio** (API edition) | **SAM Studio Classic** |
+| --- | --- | --- |
+| Steam Web API key | Needed for full library/progress | **Not needed** |
+| Game list | Valve Web API: complete owned library | Original SAM: `games.xml` + local ownership checks |
+| Progress counters | Fast, cached, all games | Local schema + local worker |
+| Trading-card filter | Yes | No (original SAM had no cards) |
+| Card drops / badges | Public card data; exact drops later | No |
+| Best for | Large libraries, filters, counters | Drop-in replacement for the original SAM |
+
+Both use the **same UI**, selection, lazy details, bulk actions, missing-unlock,
+playtime sessions and idle farmer. Both are Windows **x86** and self-contained.
+
+Direct downloads from the latest release:
+
+- [SAM Studio (API) — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-API-Windows-x86-8.0.0-beta.zip)
+- [SAM Studio Classic — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-Classic-Windows-x86-8.0.0-beta.zip)
+
+> Keep the `worker` folder next to the executable. The app is portable: no
+> installer and no separate .NET runtime required.
+
+<p align="center">
+  <img src="docs/screenshot-main.png" alt="SAM Studio main window" width="900">
 </p>
 
 <p align="center">
   <img src="docs/screenshot-game.png" alt="Game details with lazy achievement loading" width="820">
 </p>
 
-## Why this fork
+## Quick start
 
-The original SAM is reliable but the WinForms picker eagerly downloads a huge
-game list and opens each game straight into a blocking achievement request.
-This fork keeps the proven Steam interop core and rebuilds the experience:
+1. Download and extract the ZIP for the version you want.
+2. Start **Steam** and sign in.
+3. Run `SAM Studio.exe` or `SAM Studio Classic.exe`.
+4. Select games, open a game card, press **Load achievements**.
+5. Change achievements/stats and use **Store** where available.
 
-- **Material Design 3, dark graphite theme**, small corner radii and a subtle
-  blueprint-grid background.
-- **Fast library start**: installed games come from local Steam manifests;
-  owned games and progress come from the Steam Web API and are cached.
-- **Virtualized grid and compact list** with `x/y` achievement counters,
-  completion progress and selection.
-- **Lazy details**: opening a game no longer requests stats. The game window
-  shows a “Load achievements” action; data is fetched only when asked.
-- **Playtime session**: while a game window is open, a persistent local Steam
-  pipe keeps the app “playing”, so Steam counts hours exactly like the original
-  SAM.Game.exe. The session is closed with the window.
-- **Mass selection**: click “Select games”, drag across cards or compact rows to
-  paint the selection, select all filtered games, open selected game windows, or
-  run bulk unlock / lock / reset with per-game progress and a safe dry-run mode.
-- **Full achievement cache**: “Load achievements” fills in-memory details for
-  every game, with a centred blurred progress dialog, real counters and cancel.
-- **Card-aware filters**: games with trading cards are detected from the public
-  badge pages. Exact “card drops remaining” needs an owner session and is the
-  next card milestone.
-- **Cache controls**: choose a `hh:mm` refresh interval, refresh on demand, or
-  let the app refresh progress in the background. Existing data is updated, not
-  cleared.
-- **Granular actions**: select individual achievements in a game and unlock or
-  reset only those; “Unlock missing” only touches unearned achievements.
-- **RU/EN** interface with runtime switching.
-- **Styled dialogs, custom scrollbars and smooth wheel scrolling** built for the
-  graphite theme.
-- **Encrypted API key storage** using Windows DPAPI; the key never enters the
-  repository.
+The app never launches or downloads a game. While a game window is open, a
+local “hold” session keeps the app registered with Steam, so playtime is counted
+exactly like the original `SAM.Game.exe`. Close the window to commit the time.
 
-## Two builds
+## Idle Farmer
 
-The repository produces two executables from the same WPF shell:
+The **Idle Farmer** runs selected games in the background, in batches:
 
-| Build | Executable | Data source |
-| --- | --- | --- |
-| **SAM Studio** (API edition) | `SAM Studio.exe` | Steam Web API + local Steam worker |
-| **SAM Studio Classic** | `SAM Studio Classic.exe` | original SAM mechanics: `games.xml` + local ownership checks + local schema + worker |
+1. Select games in the library (use filters and “Select all” if needed).
+2. Open **Tools → Idle Farmer**.
+3. Choose concurrent sessions (1–20) and minutes per batch.
+4. Press **Start**.
 
-Classic starts with `--classic` or when the executable name contains `Classic`.
-It has no Web API key field, no card filters and no API-dependent progress; the
-UI, lazy details, selection, bulk actions, missing-unlock, hide-empty and scroll
-settings are shared.
+It opens headless hold sessions (no visible game windows), waits for the
+configured time, closes the batch, starts the next one, and repeats from the
+beginning after the last batch. **Stop** closes all active sessions. Each batch
+is a real Steam “playing” session, so hours are credited.
 
-## Current state
+Memory note: each session is a small process. 20 sessions are usually fine;
+hundreds of simultaneous sessions are not. Use a reasonable concurrency.
 
-| Area | State |
-| --- | --- |
-| New WPF shell, theme, background patterns, RU/EN | Done |
-| Local Steam discovery (libraries, manifests, schemas, active user) | Done |
-| Steam Web API owned games, achievement progress, badges | Done |
-| Grid / compact list, search, filters, selection | Done |
-| Lazy game details via Web API | Done |
-| Local achievement write through `steamclient.dll` (worker) | Done |
-| Playtime session while a game window is open | Done |
-| Bulk unlock / lock / reset with progress and dry-run | Done |
-| Per-achievement selection and actions | Done |
-| Full library achievement preload with cancel | Done |
-| Progress cache prompt, interval and background refresh | Done |
-| Scroll-speed setting (50–300%, default 100%) | Done |
-| Classic API-free build (`games.xml` + ownership checks) | Done |
-| Games with trading cards filter | Done (public data, API edition) |
-| Exact card drops remaining + badge crafting | Needs Steam Community sign-in |
-| Tray mode / hours idler | Planned |
+## API edition and the Steam Web API key
 
-## Build
+The API edition uses a key to read the **complete owned library**, achievement
+progress and badge levels through Valve's HTTP API. Without a key use the
+**Classic** build.
 
-Requirements: Windows 10/11, .NET 8 SDK.
+Why the key:
+
+- one `GetOwnedGames` request returns all owned games, including never-installed;
+- progress is fetched and cached for hundreds of games;
+- schemas are available for games that were never launched;
+- filters and `x/y` counters work immediately.
+
+Limits:
+
+- **100,000 calls/day** per key (Valve default);
+- the app caches results and clamps automatic refresh for large libraries;
+- the manual **Load achievements** button can be used at any time.
+
+How to get it:
+
+1. Sign in at <https://steamcommunity.com/dev/apikey>.
+2. **Domain Name** is just a label. Enter `localhost`, `sam.local`, or any
+   non-empty domain. Valve does not verify it or contact it.
+3. Accept the terms and copy the 32-character key.
+4. In the app: **Settings → Steam Web API key → Test → Save**.
+5. The key is encrypted with Windows DPAPI in
+   `%LOCALAPPDATA%\SAM-Studio\settings.json`.
+
+Never share the key or commit it. It can be revoked and reissued on the same
+page. Classic does not use a key and hides the field.
+
+## Features
+
+- Material Design 3 dark graphite theme, small radii, subtle blueprint grid.
+- Virtualized grid and compact list with `x/y` counters and trophy badges.
+- Search, filters (unearned / completed / cards / installed), hide-empty switch.
+- Selection mode with drag-paint selection, select-all-filtered, open selected.
+- Lazy game details; loaded data is cached for the session and refreshed in place.
+- Per-achievement selection and unlock/reset; “Unlock missing” for one game or
+  the whole library.
+- Bulk unlock/lock/reset with progress, cancel, report and dry-run.
+- Playtime hold sessions and a headless Idle Farmer.
+- Configurable scroll speed (50–300%, default 100%) with smooth animation.
+- RU/EN interface, styled dialogs, custom scrollbar.
+- Steam Web API key stored with DPAPI, never committed.
+
+## Classic mechanics
+
+Classic intentionally mirrors the original:
+
+- downloads/caches `https://gib.me/sam/games.xml`;
+- asks the running Steam client `ISteamApps008.IsSubscribedApp` for ownership;
+- reads names through `ISteamApps001.GetAppData`;
+- reads schema from `Steam\appcache\stats\UserGameStatsSchema_<appid>.bin`;
+- reads/writes via the local `SAM.Worker` process.
+
+It usually finds more owned entries than the Web API edition because the local
+client includes free/shared licenses that `GetOwnedGames` may omit. In testing:
+**593 Classic vs 440 API**. Card features are absent by design.
+
+## Build from source
+
+Requirements: Windows 10/11, .NET 8 SDK, x86 target (Steam's `steamclient.dll`
+is 32-bit).
 
 ```powershell
 .\build.ps1
 ```
 
-The script publishes the x86 worker into `artifacts\win-x86\worker` and the
-self-contained desktop app into `artifacts\win-x86`. For a manual build:
+Or publish manually:
 
 ```powershell
-dotnet publish SAM.Worker\SAM.Worker.csproj `
-  -c Release -r win-x86 --self-contained true `
-  -o artifacts\win-x86\worker
-
-dotnet publish SAM.Desktop\SAM.Desktop.csproj `
-  -c Release -r win-x86 --self-contained true `
-  -o artifacts\win-x86
+dotnet publish SAM.Worker\SAM.Worker.csproj -c Release -r win-x86 --self-contained true -o artifacts\win-x86\worker
+dotnet publish SAM.Desktop\SAM.Desktop.csproj -c Release -r win-x86 --self-contained true -o artifacts\win-x86
 ```
 
-The app must be **x86** because it talks to the 32-bit `steamclient.dll`.
-The published folder is self-contained and does not require a separate .NET
-runtime installation.
+Run `SAM.Desktop.exe` from `artifacts\win-x86`; for Classic, pass `--classic`
+or rename/copy the exe so its name contains `Classic`.
 
-Run from source during development:
+## Limitations
 
-```powershell
-dotnet run --project SAM.Desktop\SAM.Desktop.csproj
-```
-
-`dotnet run` uses the SDK host; publishing `win-x86` is the supported way to
-get a runnable build on machines that only have a 64-bit runtime.
-
-## Steam Web API key
-
-The API edition uses a Steam Web API key to read the **full owned library**,
-achievement totals/progress and badge levels through Valve's HTTP API instead of
-checking every app through the local client. The key is optional; without it use
-**SAM Studio Classic**, which mirrors the original SAM.
-
-Why it is needed in the API edition:
-
-- one `GetOwnedGames` request returns the complete owned library, including games
-  that were never installed;
-- achievement progress can be fetched for hundreds of games and cached;
-- the UI can show `x/y` counters and “has unearned” filters immediately.
-
-Limits:
-
-- default Valve limit is **100,000 calls/day** per key;
-- the app uses one request per game for progress in the fallback path and caches
-  results, so a 440-game refresh is ~440 calls;
-- automatic refresh is clamped for large libraries to stay inside the limit;
-  the manual “Load achievements” button can run at any time.
-
-How to get it:
-
-1. Sign in at <https://steamcommunity.com/dev/apikey>.
-2. **Domain Name** is only a label. Enter `localhost`, `sam.local` or any domain
-   you control; Valve does not verify it and does not call it. It must simply be
-   non-empty.
-3. Accept the terms and copy the 32-character key.
-4. Open **Settings** in the API edition and paste it into **Steam Web API key**.
-5. The app encrypts it with Windows DPAPI for the current user and stores it in
-   `%LOCALAPPDATA%\SAM-Studio\settings.json`.
-
-Do not commit the key or send it to anyone. It can be revoked and reissued on
-the same page.
-
-## Privacy requirements
-
-For progress and card features the Steam profile should be public, at least
-for **Game details**. If it is private, the app shows a warning: achievement
-writes through the local Steam client still work, but progress counters,
-card drops and inventory cannot be read.
-
-## Cards and drops — important limitation
-
-Steam does **not** expose “card drops remaining” through the public Web API or
-public community pages. Only the logged-in owner sees that value on
-`steamcommunity.com/my/badges`. The current build detects games that have a
-trading-card badge; exact drops and badge crafting need an owner session.
-
-Planned options:
-
-1. Optional Steam Community sign-in through WebView2, with the session stored
-   encrypted; parse the owner badge page exactly like ArchiSteamFarm does.
-2. ASF integration if ASF is already configured.
-3. Without sign-in: show “has trading cards” and badge level only.
-
-Card farming is a separate subsystem: it idles a game through `steam_api.dll`
-(or SteamKit2), one game at a time, and cannot be instant — a drop is typically
-one card per ~30 minutes of “play”. See
-[docs/CARDS_AND_FARMING.md](docs/CARDS_AND_FARMING.md) for the full design.
-
-## Project layout
-
-- `SAM.API/` — original native Steam client interop, ported to .NET 8.
-- `SAM.Core/` — Steam discovery, Valve KeyValues, Web API client, storage.
-- `SAM.Desktop/` — new WPF application.
-- `SAM.Game/`, `SAM.Picker/` — original WinForms UI, kept for reference.
-- `docs/` — screenshots and design notes.
+- Exact **card drops remaining** and badge crafting require a signed-in Steam
+  Community session and are not implemented yet. Public card ownership is shown
+  in the API edition; Classic has no card features.
+- Market buy/sell automation is intentionally out of scope for v1.
+- Protected/server-authoritative achievements cannot be modified.
+- Steam must be running and logged in; this is local-client software, not a
+  Steam Web API replacement.
+- Use at your own risk. Modifying stats and idling can be a grey area under the
+  Steam Subscriber Agreement.
 
 ## Attribution and license
 
 Original project and Steam interop: **Rick (gibbed)**, zlib license.
-This is an **altered version** of the original software, not the original
-itself. See [LICENSE.txt](LICENSE.txt). The original copyright notice is kept
-in every derived source file.
+This is an **altered version**, not the original software. The original
+copyright notice is kept in derived source files. See [LICENSE.txt](LICENSE.txt).

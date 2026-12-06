@@ -63,6 +63,7 @@ public partial class MainWindow : Window
         viewModel.WarningRequested += OnWarningRequested;
         viewModel.BulkRequested += OnBulkRequested;
         viewModel.OpenSelectedRequested += OnOpenSelectedRequested;
+        viewModel.IdleRequested += OnIdleRequested;
         Loaded += OnLoaded;
     }
 
@@ -164,8 +165,7 @@ public partial class MainWindow : Window
     }
 
     private void OnOpenSelectedRequested(object? sender, IReadOnlyList<GameItemViewModel> games)
-    {
-        if (games.Count > 50)
+    {        if (games.Count > 50)
         {
             if (!Services.Dialogs.Confirm(
                     App.GetString("Action.Open"),
@@ -181,6 +181,13 @@ public partial class MainWindow : Window
         {
             _viewModel.OpenGame(game);
         }
+    }
+
+    private void OnIdleRequested(object? sender, IReadOnlyList<GameItemViewModel> games)
+    {
+        var viewModel = new IdleViewModel(games, _settings.LastSteamId);
+        var window = new IdleWindow(viewModel) { Owner = this };
+        window.Show();
     }
 
     private void OnGameListPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

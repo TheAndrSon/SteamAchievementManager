@@ -32,6 +32,7 @@
     <sys:String x:Key="Action.LoadAllAchievements">Загрузить достижения</sys:String>
     <sys:String x:Key="Action.UnlockSelected">Получить достижения</sys:String>
     <sys:String x:Key="Action.UnlockMissing">Получить неоткрытые</sys:String>
+    <sys:String x:Key="Action.Idle">Idle Farmer</sys:String>
     <sys:String x:Key="Action.ResetStats">Сбросить статистику</sys:String>
     <sys:String x:Key="Action.LoadAchievements">Загрузить достижения</sys:String>
     <sys:String x:Key="Action.UnlockAll">Разблокировать все</sys:String>

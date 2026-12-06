@@ -177,6 +177,12 @@
                                     <TextBlock Text="{DynamicResource Action.UnlockMissing}" FontSize="11" />
                                 </Button>
                                 <Button Style="{StaticResource SamSecondaryButton}"
+                                        Command="{Binding OpenIdleCommand}" AutomationProperties.AutomationId="IdleButton"
+                                        Margin="0,0,0,6"
+                                        HorizontalContentAlignment="Left">
+                                    <TextBlock Text="{DynamicResource Action.Idle}" FontSize="11" />
+                                </Button>
+                                <Button Style="{StaticResource SamSecondaryButton}"
                                         Command="{Binding BulkLockCommand}"
                                         IsEnabled="{Binding ShowSelectionBar}"
                                         Margin="0,0,0,6"
@@ -730,5 +736,6 @@
         </Grid>
     </Grid>
 </Window>
+
 
 

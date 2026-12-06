@@ -1,0 +1,199 @@
+<Window x:Class="SAM.Desktop.IdleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:SAM.Desktop.Behaviors"
+        Title="Idle Farmer"
+        Icon="pack://application:,,,/Assets/sam.ico"
+        Width="820"
+        Height="680"
+        MinWidth="680"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SamBackground}"
+        Foreground="{DynamicResource SamText}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Rectangle Fill="{DynamicResource AppPatternBrush}" IsHitTestVisible="False" />
+        <Grid Margin="22,18,22,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Idle Farmer" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Открывает выбранные игры по несколько за раз. Окна не создаются: каждая игра получает hold-сессию, как открытая карточка."
+                           FontSize="10.5"
+                           Foreground="{DynamicResource SamTextSecondary}"
+                           TextWrapping="Wrap"
+                           Margin="0,5,0,0" />
+            </StackPanel>
+
+            <Border Grid.Row="1"
+                    Margin="0,16,0,0"
+                    Padding="14,12"
+                    Background="{DynamicResource SamSurface}"
+                    BorderBrush="{DynamicResource SamBorder}"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,18,0">
+                        <Grid>
+                            <TextBlock Text="Одновременных сессий" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Concurrency}" HorizontalAlignment="Right"
+                                       FontSize="11" Foreground="{DynamicResource SamAccentHover}" />
+                        </Grid>
+                        <Slider Minimum="1" Maximum="20"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding Concurrency, Mode=TwoWay}"
+                                Margin="0,7,0,0" />
+                        <TextBlock Text="1–20. Больше — больше памяти." FontSize="9"
+                                   Foreground="{DynamicResource SamTextMuted}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Время на пачку, минут" FontSize="11" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding MinutesPerBatch, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="32"
+                                 Margin="0,7,0,0"
+                                 Padding="8,0"
+                                 VerticalContentAlignment="Center"
+                                 Background="{DynamicResource SamSurfaceAlt}"
+                                 Foreground="{DynamicResource SamText}"
+                                 BorderBrush="{DynamicResource SamBorder}"
+                                 BorderThickness="1"
+                                 PreviewTextInput="OnMinutesPreviewTextInput" />
+                        <TextBlock Text="После пачки игры закрываются, запускается следующая; после последней — цикл с начала."
+                                   FontSize="9"
+                                   Foreground="{DynamicResource SamTextMuted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,14,0,8">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding CycleText}" FontSize="10"
+                               Foreground="{DynamicResource SamTextMuted}" Margin="10,1,0,0" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <TextBlock Text="{Binding RemainingText}" FontSize="11"
+                               Foreground="{DynamicResource SamAccentHover}" Margin="0,0,10,0"
+                               VerticalAlignment="Center" />
+                    <Button Style="{StaticResource SamPrimaryButton}"
+                            Command="{Binding StartCommand}"
+                            IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"
+                            Padding="14,6" Margin="0,0,6,0">
+                        <TextBlock Text="Старт" FontSize="10.5" />
+                    </Button>
+                    <Button Style="{StaticResource SamSecondaryButton}"
+                            Command="{Binding StopCommand}"
+                            IsEnabled="{Binding IsRunning}"
+                            Padding="12,6">
+                        <TextBlock Text="Стоп" FontSize="10.5" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ProgressBar Height="5" Minimum="0" Maximum="100"
+                             Value="{Binding ProgressValue, Mode=OneWay}" />
+                <Border Grid.Row="1" Margin="0,8,0,0"
+                        Background="{DynamicResource SamSurface}"
+                        BorderBrush="{DynamicResource SamBorder}"
+                        BorderThickness="1"
+                        CornerRadius="5">
+                    <ListBox ItemsSource="{Binding Items}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             behaviors:SmoothScroll.IsEnabled="True">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Root" Background="Transparent">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Root" Property="Background"
+                                                            Value="{DynamicResource SamSurfaceHover}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="40" Margin="12,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="11.5"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding AppIdText}" FontSize="9"
+                                                   Foreground="{DynamicResource SamTextMuted}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Status}"
+                                               FontSize="10.5" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource SamTextMuted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Играет">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SamSuccess}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Готово">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SamAccentHover}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Не удалось запустить">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SamDanger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="4" Margin="0,14,0,0">
+                <TextBlock Text="{Binding SelectedCountText}"
+                           FontSize="10.5" Foreground="{DynamicResource SamTextSecondary}"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource SamSecondaryButton}"
+                        Click="OnClose" HorizontalAlignment="Right" Padding="14,6">
+                    <TextBlock Text="Закрыть" FontSize="10.5" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
