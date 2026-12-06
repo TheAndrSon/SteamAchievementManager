@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private bool _dragSelecting;
     private bool _dragSelectValue;
     private ScrollViewer? _listScrollViewer;
+    private AchievementFarmerWindow? _achievementFarmerWindow;
 
     public MainWindow(
         MainViewModel viewModel,
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
         viewModel.BulkRequested += OnBulkRequested;
         viewModel.OpenSelectedRequested += OnOpenSelectedRequested;
         viewModel.IdleRequested += OnIdleRequested;
+        viewModel.AchievementFarmerRequested += OnAchievementFarmerRequested;
         Loaded += OnLoaded;
     }
 
@@ -187,6 +189,30 @@ public partial class MainWindow : Window
     {
         var viewModel = new IdleViewModel(games, _settings.LastSteamId);
         var window = new IdleWindow(viewModel) { Owner = this };
+        window.Show();
+    }
+
+    private void OnAchievementFarmerRequested(
+        object? sender,
+        IReadOnlyList<GameItemViewModel> games)
+    {
+        if (_achievementFarmerWindow is not null)
+        {
+            _achievementFarmerWindow.Activate();
+            return;
+        }
+
+        string? apiKey = _storage.GetApiKey(_settings);
+        var viewModel = new AchievementFarmerViewModel(
+            games,
+            _achievementReader,
+            _bulkRunner,
+            _achievementCache,
+            apiKey,
+            _settings.LastSteamId);
+        var window = new AchievementFarmerWindow(viewModel) { Owner = this };
+        window.Closed += (_, _) => _achievementFarmerWindow = null;
+        _achievementFarmerWindow = window;
         window.Show();
     }
 

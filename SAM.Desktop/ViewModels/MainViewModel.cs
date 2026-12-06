@@ -98,6 +98,7 @@ public partial class MainViewModel : ObservableObject
     public event EventHandler<(BulkAction Action, IReadOnlyList<GameItemViewModel> Games)>? BulkRequested;
     public event EventHandler<IReadOnlyList<GameItemViewModel>>? OpenSelectedRequested;
     public event EventHandler<IReadOnlyList<GameItemViewModel>>? IdleRequested;
+    public event EventHandler<IReadOnlyList<GameItemViewModel>>? AchievementFarmerRequested;
 
     [ObservableProperty]
     private FilterOption? _selectedFilter;
@@ -725,6 +726,19 @@ public partial class MainViewModel : ObservableObject
         }
 
         IdleRequested?.Invoke(this, selected);
+    }
+
+    [RelayCommand]
+    private void OpenAchievementFarmer()
+    {
+        List<GameItemViewModel> selected = Games.Where(g => g.IsSelected).ToList();
+        if (selected.Count == 0)
+        {
+            Services.Dialogs.Info("Сначала выберите игры в библиотеке.");
+            return;
+        }
+
+        AchievementFarmerRequested?.Invoke(this, selected);
     }
 
     [RelayCommand]

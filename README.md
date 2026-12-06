@@ -21,12 +21,13 @@ optional API-free mode.
 | Best for | Large libraries, filters, counters | Drop-in replacement for the original SAM |
 
 Both use the **same UI**, selection, lazy details, bulk actions, missing-unlock,
-playtime sessions and idle farmer. Both are Windows **x86** and self-contained.
+playtime sessions, Idle Farmer and Achievement Farmer. Both are Windows **x86**
+and self-contained.
 
 Direct downloads from the latest release:
 
-- [SAM Studio (API) — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-API-Windows-x86-8.0.0-beta.zip)
-- [SAM Studio Classic — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-Classic-Windows-x86-8.0.0-beta.zip)
+- [SAM Studio (API) — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-API-Windows-x86-8.1.0-beta.zip)
+- [SAM Studio Classic — Windows x86](https://github.com/TheAndrSon/SteamAchievementManager/releases/latest/download/SAM-Studio-Classic-Windows-x86-8.1.0-beta.zip)
 
 > Keep the `worker` folder next to the executable. The app is portable: no
 > installer and no separate .NET runtime required.
@@ -37,6 +38,10 @@ Direct downloads from the latest release:
 
 <p align="center">
   <img src="docs/screenshot-game.png" alt="Game details with lazy achievement loading" width="820">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-farmer.png" alt="Achievement Farmer with randomized gradual unlocking" width="820">
 </p>
 
 ## Quick start
@@ -67,6 +72,34 @@ is a real Steam “playing” session, so hours are credited.
 
 Memory note: each session is a small process. 20 sessions are usually fine;
 hundreds of simultaneous sessions are not. Use a reasonable concurrency.
+
+## Achievement Farmer
+
+The **Achievement Farmer** unlocks achievements gradually so the profile does not
+look artificial:
+
+1. Select the games you want to farm.
+2. Open **Tools → Achievement Farmer**.
+3. Set the session duration (5–10 minutes by default) and press **Start**.
+
+For every game it:
+
+- keeps a headless Steam “playing” session for a random duration inside the
+  configured range;
+- unlocks **1–2** random achievements at **random moments** inside the session,
+  never all at once;
+- waits 20–90 seconds before the next game, so two games do not unlock at the
+  same second;
+- skips games with no achievements and games where everything is already
+  unlocked;
+- after the last game, starts another randomized pass and continues until all
+  achievements in the selection are obtained or you press **Stop**.
+
+The farmer is intentionally sequential: one game at a time. That is what makes
+the timestamps look natural. Use the **Idle Farmer** for parallel playtime.
+
+Tip: 1-minute sessions are allowed for testing, but keep 5–10 minutes for a
+believable history.
 
 ## API edition and the Steam Web API key
 
@@ -111,6 +144,7 @@ page. Classic does not use a key and hides the field.
   the whole library.
 - Bulk unlock/lock/reset with progress, cancel, report and dry-run.
 - Playtime hold sessions and a headless Idle Farmer.
+- Achievement Farmer with 1–2 achievements per session at random moments.
 - Configurable scroll speed (50–300%, default 100%) with smooth animation.
 - RU/EN interface, styled dialogs, custom scrollbar.
 - Steam Web API key stored with DPAPI, never committed.
